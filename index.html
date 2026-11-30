@@ -552,7 +552,7 @@ window.APP_CONFIG = {
     for (var i = 0; i < L.length; i++) { var c = String(L[i]).toLowerCase().slice(0, 2); if (SUP.indexOf(c) >= 0) { pick = c; break; } }
   }
   window.LANGS = SUP; window.LANG = pick;
-  if (pick !== 'ar') document.write('<script src="i18n.' + pick + '.js?v=46"><\/script>');
+  if (pick !== 'ar') document.write('<script src="i18n.' + pick + '.js?v=47"><\/script>');
 })();
 </script>
 <script>
@@ -615,6 +615,10 @@ window.APP_CONFIG = {
     <div id="g-wrap" hidden><div class="hint" style="text-align:center;margin:10px 0 6px">أو</div>
     <button id="btn-google" class="btn block" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>الدخول بحساب Google</span></button>
     <p class="hint" style="text-align:center">بلا كلمة سر. يبقى عليك رقم الهاتف وسنة الميلاد مرة واحدة.</p></div>
+    <div id="tg-wrap" hidden><div class="hint" style="text-align:center;margin:10px 0 6px">أو</div>
+    <button id="btn-tg" class="btn block" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#2AABEE" d="M9.8 15.6l-.4 4c.6 0 .9-.3 1.2-.6l2.9-2.8 6 4.4c1.1.6 1.9.3 2.2-1L24 4.6c.4-1.6-.6-2.3-1.7-1.9L1.2 10.8c-1.5.6-1.5 1.4-.3 1.8l5.4 1.7 12.5-7.9c.6-.4 1.1-.2.7.2z"/></svg><span>الدخول عبر تلغرام</span></button>
+    <p class="hint" id="tg-lmsg" style="text-align:center"></p>
+    <p class="hint" style="text-align:center">بلا كلمة سر. تشارك رقمك مع البوت فيُوثَّق رقمك تلقائياً.</p></div>
     <button id="btn-reset" class="link">نسيت كلمة السر</button>
     <button id="btn-back-login" class="link" hidden>رجوع لتسجيل الدخول</button>
     <p id="auth-err" class="err" role="alert"></p>
@@ -772,7 +776,8 @@ window.APP_CONFIG = {
     <div class="card" id="health-alert" data-act="health-go" hidden><b>تنبيه: قد يتوقف إرسال موقعك</b><p class="hint" id="health-alert-t"></p><p class="hint">اضغط هنا لعرض «صحة التطبيق» وإصلاحها.</p></div>
     <div class="card" id="prof-card">
       <label>الاسم<input id="me-name" maxlength="60"></label>
-      <div class="hint">رقم الهاتف: <span id="me-phone" dir="ltr"></span></div>
+      <div class="hint">رقم الهاتف: <span id="me-phone" dir="ltr"></span> <span id="me-pv"></span></div>
+      <div id="tg-vrow" hidden><p class="hint">وثّق رقمك عبر تلغرام فتظهر بجانبه علامة ✔ ويجدك أصدقاؤك بالبحث برقمك. بدون التوثيق لا تظهر في البحث بالأرقام.</p><button class="btn sm primary" id="tg-vbtn" data-act="tg-verify">توثيق رقمي عبر تلغرام</button><p class="hint" id="tg-vmsg"></p></div>
       <div id="phone-req" class="hint"></div>
       <button class="btn sm" id="phone-btn" data-act="phone-change">طلب تعديل الرقم</button>
       <div style="font-weight:500;font-size:14px;color:var(--ink2)" id="me-colors-l">اللون على الخريطة</div>
@@ -788,6 +793,12 @@ window.APP_CONFIG = {
       <div class="phead"><div class="av" id="me-av"></div><div class="grow"><b>صورتي</b><p class="hint">اختيارية وصغيرة الحجم، وتظهر لأصدقائك بدل الحرف.</p></div></div>
       <div class="acts"><button class="btn sm" data-act="photo-pick">اختيار صورة</button><button class="btn sm danger" data-act="photo-del">إزالة</button></div>
       <input type="file" id="photo-file" accept="image/*" hidden>
+    </div>
+    <div class="card" id="cards-card">
+      <b>ملخصاتي</b>
+      <p class="hint">بطاقات تُحسب على هاتفك من سجل الحركة: ملخص أسبوعك، والأكثر قيادة، والأكثر مشياً، واللقاءات. تظهر تلقائياً كل جمعة.</p>
+      <label class="sw-row"><span>عرض بطاقات الأسبوع كل جمعة</span><span class="switch"><input type="checkbox" id="cards-on" aria-label="عرض بطاقات الأسبوع كل جمعة"><span></span></span></label>
+      <div class="acts" id="cards-weeks"></div>
     </div>
     <div class="card" id="lim-note" hidden>
       <b>حسابك قيد الاعتماد</b>
@@ -1247,6 +1258,13 @@ window.APP_CONFIG = {
     <div class="acts"><button id="del-ok" class="btn danger">حذف نهائي</button><button id="del-no" class="btn">إلغاء</button></div>
   </div>
 </div>
+<div id="modal-cards" class="modal" hidden>
+  <div class="box" role="dialog" aria-modal="true" style="padding:10px;max-width:420px">
+    <img id="cards-img" alt="" style="width:100%;border-radius:14px;display:block;touch-action:pan-y">
+    <div id="cards-dots" style="text-align:center;margin:8px 0;font-size:20px;letter-spacing:2px"></div>
+    <div class="acts"><button class="btn sm" data-act="cards-prev">السابق</button><button class="btn sm" data-act="cards-next">التالي</button><button class="btn sm primary" data-act="cards-share">مشاركة كصورة</button><button class="btn sm" data-act="cards-close">إغلاق</button></div>
+  </div>
+</div>
 <div id="modal-phone" class="modal" hidden>
   <div class="box" role="dialog" aria-modal="true">
     <b>طلب تعديل رقم الهاتف</b>
@@ -1299,7 +1317,7 @@ setTimeout(function () { var l = document.getElementById('v-loading'), h = docum
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile, deleteUser, reauthenticateWithCredential, EmailAuthProvider, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCredential, reauthenticateWithPopup, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile, deleteUser, reauthenticateWithCredential, EmailAuthProvider, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCredential, reauthenticateWithPopup, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getDatabase, ref, onValue, set, update, get, remove, query, orderByKey, endAt, push, orderByChild, startAt, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
 const CFG = window.APP_CONFIG;
@@ -1321,7 +1339,7 @@ const planKeep = p => (p && p.days > PRUNE_DAYS && Date.now() <= (Number(p.until
 const planActive = p => !!(p && p.days > PRUNE_DAYS && Date.now() <= (Number(p.until) || 0));
 const myKeep = () => planKeep(S.plan);
 const fmtDateY = ts => new Date(ts).toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' });
-const UI_VERSION = '46';
+const UI_VERSION = '47';
 // الواجهة الجديدة هي الأساس للجميع؛ «الواجهة السابقة» اختيار مؤقت لكل مستخدم على هاتفه (أو ?ui=27 / ?ui=28)
 // الميزات الجديدة توضع في الواجهة الجديدة فقط، والسابقة تُحذف لاحقاً
 const UI28 = (() => { try { const q = new URLSearchParams(location.search).get('ui'); if (q === '27') localStorage.setItem('mk_ui', 'old'); else if (q === '28') localStorage.removeItem('mk_ui'); localStorage.removeItem('mk_ui28'); return localStorage.getItem('mk_ui') !== 'old'; } catch { return true; } })();
@@ -1449,7 +1467,7 @@ async function loadPublic() {
     if (PUB.contactWhatsapp) parts.push(`<a href="https://wa.me/${esc(String(PUB.contactWhatsapp).replace(/\D/g, ''))}" target="_blank">${_t("واتساب المشرف")}</a>`);
     if (PUB.contactEmail) parts.push(`<a href="mailto:${esc(PUB.contactEmail)}">${esc(PUB.contactEmail)}</a>`);
     $('auth-contact').innerHTML = parts.length ? tf("للمساعدة تواصل مع المشرف: {0}", parts.join(` ${_t("،")} `)) : '';
-    $('g-wrap').hidden = S.authMode === 'reset' || !gAvail();
+    $('g-wrap').hidden = S.authMode === 'reset' || !gAvail(); $('tg-wrap').hidden = S.authMode === 'reset' || !tgLoginOn();
   } catch {}
 }
 /* الدخول بحساب Google: في المتصفح نافذة Google، وفي التطبيق نافذة الهاتف الأصلية (Google يمنع الدخول من داخل WebView).
@@ -1505,7 +1523,7 @@ function setAuthMode(m) {
   for (const id of ['f-name', 'f-phone', 'f-phone-hint', 'f-birth', 'f-code', 'f-code-hint']) $(id).hidden = !su;
   $('f-pass').hidden = rs;
   $('f-rcode').hidden = !(rs && resetState.sent); $('f-newpass').hidden = !(rs && resetState.sent);
-  $('btn-reset').hidden = rs; $('btn-back-login').hidden = !rs; $('g-wrap').hidden = rs || !gAvail();
+  $('btn-reset').hidden = rs; $('btn-back-login').hidden = !rs; $('g-wrap').hidden = rs || !gAvail(); $('tg-wrap').hidden = rs || !tgLoginOn();
   $('btn-auth').textContent = rs ? (resetState.sent ? _t("تغيير كلمة السر") : _t("إرسال رمز الاستعادة")) : (su ? _t("إنشاء الحساب") : _t("دخول"));
   $('in-pass').autocomplete = su ? 'new-password' : 'current-password';
   $('auth-title-sub').textContent = rs ? _t("استعادة كلمة السر: اكتب بريدك لنرسل لك رمزاً من 6 أرقام.") : _t("خريطة العائلة. كل فرد يقرر من يراه.");
@@ -1602,7 +1620,7 @@ async function afterInvite(uid, code, name) {
 let PEND_BUSY = false;
 async function ensurePending(u) {
   if (PEND_BUSY) return; PEND_BUSY = true;
-  const name = String(u.displayName || (u.email || '').split('@')[0] || _t("مستخدم")).trim().slice(0, 60) || _t("مستخدم");
+  const name = String(u.displayName || tgPre().name || (u.email || '').split('@')[0] || _t("مستخدم")).trim().slice(0, 60) || _t("مستخدم");
   const base = { name, email: String(u.email || '').slice(0, 120), role: 'member', createdAt: Date.now() };
   const code = toLatin(($('in-code') && $('in-code').value) || '').trim().toUpperCase() || URL_CODE;
   try {
@@ -1634,9 +1652,256 @@ $('pf-save').onclick = async () => {
   if (!phone) { $('pf-err').textContent = _t("رقم الهاتف غير صحيح. اكتبه مثل 09xxxxxxxx"); return; }
   if (!by) { $('pf-err').textContent = _t("اكتب سنة الميلاد من 4 أرقام"); return; }
   $('pf-err').textContent = '';
-  try { await update(ref(db), { ['users/' + S.uid + '/phone']: phone, ['users/' + S.uid + '/birthYear']: by }); }
+  try { await update(ref(db), { ['users/' + S.uid + '/phone']: phone, ['users/' + S.uid + '/birthYear']: by }); tgClaim(); }
   catch (e) { $('pf-err').textContent = _t("تعذر الحفظ. إن كانت بياناتك محفوظة سابقاً فاطلب التعديل من المشرف."); }
 };
+
+/* ---------- 47: توثيق الرقم عبر تلغرام والدخول به ---------- */
+const TG = { poll: null };
+function tgUrl() { return (PUB.tg && PUB.tg.url) || ''; }
+function tgVerOn() { return !!tgUrl() && !!(PUB.tg && PUB.tg.bot) && !offOn('tgv'); }
+function tgLoginOn() { return !!tgUrl() && !!(PUB.tg && PUB.tg.login) && !offOn('tgl'); }
+function tgPre() { try { return JSON.parse(sessionStorage.getItem('mk_tgpre') || '{}') || {}; } catch { return {}; } }
+async function tgCall(path, body) {
+  const r = await fetch(tgUrl() + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || 'tg'), { status: r.status });
+  return j;
+}
+function tgWait(nonce, link, onDone, onFail, setMsg) {
+  clearInterval(TG.poll); const t0 = Date.now(); let busy = false;
+  openExternal(link);
+  TG.poll = setInterval(async () => {
+    if (busy) return; busy = true;
+    try {
+      if (Date.now() - t0 > 10 * 60e3) { clearInterval(TG.poll); onFail(_t("انتهت المهلة. حاول من جديد.")); return; }
+      const j = await tgCall('/poll', { nonce });
+      if (j.st === 'ask') setMsg(_t("بانتظار ردّك في تلغرام..."));
+      else if (j.st === 'ok') { clearInterval(TG.poll); onDone(j); }
+      else if (j.st === 'err') { clearInterval(TG.poll); onFail(j.msg || _t("تعذر الإكمال.")); }
+      else if (j.st === 'expired') { clearInterval(TG.poll); onFail(_t("انتهت صلاحية الطلب. حاول من جديد.")); }
+    } catch {} finally { busy = false; }
+  }, 2000);
+}
+async function tgVerify() {
+  if (!tgVerOn()) return toast(_t("هذه الميزة موقوفة مؤقتاً"));
+  const u = auth.currentUser; if (!u) return;
+  const b = $('tg-vbtn'), msg = m => { $('tg-vmsg').textContent = m; };
+  b.disabled = true; msg(_t("جارٍ التجهيز..."));
+  try {
+    const j = await tgCall('/v/start', { idToken: await u.getIdToken() });
+    msg(_t("افتح تلغرام واضغط «ابدأ» ثم شارك رقمك."));
+    tgWait(j.nonce, j.link, () => { b.disabled = false; msg(''); toast(_t("تم توثيق رقمك ✔")); }, m => { b.disabled = false; msg(m); }, msg);
+  } catch { b.disabled = false; msg(_t("تعذر الاتصال بخادم التوثيق. حاول لاحقاً.")); }
+}
+$('btn-tg').onclick = async () => {
+  const b = $('btn-tg'), msg = m => { $('tg-lmsg').textContent = m; };
+  $('auth-err').textContent = ''; b.disabled = true;
+  try {
+    const j = await tgCall('/l/start');
+    msg(_t("افتح تلغرام واضغط «ابدأ» ثم شارك رقمك."));
+    tgWait(j.nonce, j.link, async r => {
+      try {
+        try { sessionStorage.setItem('mk_tgpre', JSON.stringify({ phone: r.phone || '', name: r.name || '', isNew: !!r.isNew })); } catch {}
+        await signInWithCustomToken(auth, r.token);
+      } catch (e) { $('auth-err').textContent = authErr(e); }
+      b.disabled = false; msg('');
+    }, m => { b.disabled = false; msg(''); $('auth-err').textContent = m; }, msg);
+  } catch (e) { b.disabled = false; msg(''); $('auth-err').textContent = e.status === 503 ? _t("الدخول بتلغرام غير مفعّل حالياً.") : _t("تعذر الاتصال بخادم تلغرام. حاول لاحقاً."); }
+};
+async function tgClaim() {                                              // بعد إكمال البيانات: إن طابق رقمُ الحساب رقمَ تلغرام وُثّق تلقائياً
+  if (!tgPre().phone || !tgUrl()) return;
+  try { const j = await tgCall('/claim', { idToken: await auth.currentUser.getIdToken() }); if (j.verified) toast(_t("تم توثيق رقمك ✔")); } catch {}
+  try { sessionStorage.removeItem('mk_tgpre'); } catch {}
+}
+
+/* ---------- 47: بطاقات الملخص الأسبوعي (تُحسب على الهاتف من السجل ولا يُرسل شيء) ---------- */
+const lsg = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const lss = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch {} };
+const CARDS = { busy: false }, CV = { list: [], imgs: [], i: 0 };
+const CARD_THEME = { sum: ['#1F4E79', '#3A6EA5'], drive: ['#B8570B', '#E8A33D'], walk: ['#14706B', '#2A9D9D'], near: ['#6B3FA0', '#8E5AA8'], met: ['#1D5FA8', '#3A8DDE'] };
+const CARD_EMO = { sum: '📅', drive: '🚗', walk: '🚶', near: '😐', met: '🤝' };
+function cardsOn() { return !offOn('cards') && !S.limited && lsg('mk_cards_off') !== '1'; }
+const cardDays = endKey => Array.from({ length: 7 }, (_, i) => shiftDayKey(endKey, i - 6));
+const cardPerson = id => id === S.uid ? _t("أنت") : (dispName(id) !== '—' ? dispName(id) : _t("صديق"));
+const cardWhen = ms => new Date(ms).toLocaleDateString(LANG, { weekday: 'long' }) + ' ' + new Date(ms).toLocaleTimeString(LANG, { hour: '2-digit', minute: '2-digit' });
+const cardDate = k => new Date(k + 'T12:00:00').toLocaleDateString(LANG, { day: 'numeric', month: 'long' });
+function cardFriends() {                                               // من أراه فعلاً: متصل بالتبادل، ليس طفلاً أحرسه، لم يُخفِ نفسه عني
+  return Object.keys(S.mine || {}).filter(id => id !== S.uid && connected(id) && !(S.kids && S.kids[id]) && !recipWhy(id) && S.dir[id] && S.locs[id]);
+}
+async function weekOf(id, days) {
+  const snaps = await getSnaps(id, days);
+  const o = { id, car: 0, walk: 0, bike: 0, trips: 0, active: 0, vmax: 0, longest: null, stops: [], pts: [] };
+  for (let i = 0; i < days.length; i++) {
+    const v = snaps[i].val() || {};
+    const pts = cleanPts(Object.values(v).filter(p => p && typeof p.lat === 'number' && typeof p.lng === 'number' && typeof p.ts === 'number').sort((a, b) => a.ts - b.ts));
+    if (!pts.length) continue;
+    const an = analyzeDay(pts, !!(S.dir[id] && S.dir[id].bike));
+    let moved = false;
+    for (const it of an.items) {
+      if (it.type === 'trip') {
+        moved = true; o.trips++; const k = it.mode === 'car' ? 'car' : it.mode === 'bike' ? 'bike' : 'walk'; o[k] += it.dist;
+        if (k === 'car' && (!o.longest || it.dist > o.longest.dist)) o.longest = { dist: it.dist, t0: it.t0, la: pts[it.s].lat, ln: pts[it.s].lng };
+      } else if (it.type === 'stop') o.stops.push(it);
+    }
+    o.vmax = Math.max(o.vmax, an.vmax || 0);
+    if (moved) o.active++;
+    for (const p of pts) o.pts.push(p);
+  }
+  return o;
+}
+function topPlace(stops) {
+  const cl = [];
+  for (const s of stops) { const d = Math.max(0, (s.t1 || s.t0) - s.t0), c = cl.find(x => haversine(x, s) < 200); if (c) c.ms += d; else cl.push({ lat: s.lat, lng: s.lng, ms: d }); }
+  cl.sort((a, b) => b.ms - a.ms); return cl[0] || null;
+}
+async function placeName(lat, lng) {
+  for (const p of Object.values(S.places || {})) if (p && typeof p.lat === 'number' && haversine(p, { lat, lng }) <= Math.max(120, +p.r || 0)) return String(p.name || '').slice(0, 40);
+  try { return (await geocode(lat, lng)) || ''; } catch { return ''; }
+}
+const BK = 15 * 60e3;
+function bucketsOf(pts) {
+  const m = new Map();
+  for (const p of pts) {
+    const a = Math.floor(p.ts / BK), b = Math.floor(Math.min(p.ets && p.ets > p.ts ? p.ets : p.ts, p.ts + 6 * 3600e3) / BK);
+    for (let k = a; k <= b; k++) { let l = m.get(k); if (!l) m.set(k, l = []); if (l.length < 8) l.push(p); }
+  }
+  return m;
+}
+/* اللقاء: نفس الربع ساعة وأقرب نقطتين أقل من 100 م. «كدتما تلتقيان»: بين 100 م و1 كم ولم تلتقيا في ذلك الربع ولا المجاور */
+function meetWith(mine, theirs) {
+  const A = bucketsOf(mine), B = bucketsOf(theirs), rows = [];
+  for (const [k, la] of A) {
+    const lb = B.get(k); if (!lb) continue;
+    let dm = Infinity, at = null;
+    for (const a of la) for (const b of lb) { const d = haversine(a, b); if (d < dm) { dm = d; at = a; } }
+    rows.push({ k, d: dm, la: at.lat, ln: at.lng, t: at.ts });
+  }
+  rows.sort((a, b) => a.k - b.k);
+  const metK = new Set(rows.filter(r => r.d < 100).map(r => r.k));
+  const days = new Set(rows.filter(r => r.d < 100).map(r => dayKey(r.k * BK)));
+  if (days.size >= 5 && metK.size > 40) return { together: true, met: [], near: [] };      // يعيشان معاً: لا نكرر لقاءً يومياً
+  const runs = []; let cur = null;
+  for (const r of rows.filter(r => r.d < 100)) { if (cur && r.k - cur.k1 <= 1) { cur.k1 = r.k; cur.n++; } else runs.push(cur = { k0: r.k, k1: r.k, n: 1, la: r.la, ln: r.ln, t: r.t }); }
+  const near = rows.filter(r => r.d >= 100 && r.d <= 1000 && !metK.has(r.k) && !metK.has(r.k - 1) && !metK.has(r.k + 1));
+  return { together: false, met: runs, near };
+}
+async function buildCards(endKey, prog) {
+  const days = cardDays(endKey), friends = cardFriends().slice(0, 15), foot = tf("{0} – {1}", cardDate(days[0]), cardDate(days[6]));
+  const me = await weekOf(S.uid, days);
+  let prev = null; try { prev = await weekOf(S.uid, cardDays(shiftDayKey(endKey, -7))); } catch {}
+  const all = [me], fr = [];
+  for (let i = 0; i < friends.length; i++) {
+    if (prog) prog(tf("{0} من {1}", i + 1, friends.length));
+    try { const w = await weekOf(friends[i], days); if (w.pts.length) { all.push(w); fr.push(w); } } catch {}
+  }
+  const out = [], km = m => (m / 1000).toFixed(m >= 100000 ? 0 : 1);
+  const mTot = me.car + me.walk + me.bike;
+  if (me.pts.length && mTot >= 500) {                                  // الملخص الأسبوعي
+    const rows = [tf("{0} رحلة في {1} أيام", me.trips, me.active)];
+    if (me.longest) rows.push(tf("أطول رحلة بالسيارة: {0}", fmtKm(me.longest.dist)));
+    if (me.vmax >= 30) rows.push(tf("أعلى سرعة: {0} كم/س", Math.round(me.vmax / 5) * 5));
+    const tp = topPlace(me.stops); if (tp && tp.ms >= 3600e3) { const nm = await placeName(tp.lat, tp.lng); if (nm) rows.push(tf("أكثر مكان مكثت فيه: {0}", nm)); }
+    if (prev) { const pt = prev.car + prev.walk + prev.bike; if (pt >= 1000) { const ch = Math.round((mTot - pt) / pt * 100); rows.push(ch >= 0 ? tf("أكثر بنسبة {0}٪ من الأسبوع الماضي", ch) : tf("أقل بنسبة {0}٪ من الأسبوع الماضي", -ch)); } }
+    out.push({ k: 'sum', title: _t("ملخص أسبوعك"), big: km(mTot), unit: _t("كم"), rows, foot });
+  }
+  const rank = key => all.filter(w => w[key] > 0).sort((a, b) => b[key] - a[key]).slice(0, 4);
+  const rk = (list, key) => list.map((w, i) => `${i + 1}. ${cardPerson(w.id)} – ${fmtKm(w[key])}`);
+  const dr = rank('car');
+  if (dr.length && dr[0].car >= 5000) {
+    const t = dr[0], rows = [tf("{0} رحلة بالسيارة", t.trips)]; if (t.vmax >= 30) rows.push(tf("أعلى سرعة: {0} كم/س", Math.round(t.vmax / 5) * 5));
+    if (dr.length > 1) rows.push(...rk(dr, 'car'));
+    out.push({ k: 'drive', title: _t("الأكثر قيادة هذا الأسبوع"), name: cardPerson(t.id), big: km(t.car), unit: _t("كم"), rows, foot });
+  }
+  const wk = rank('walk');
+  if (wk.length && wk[0].walk >= 2000) {
+    const t = wk[0], rows = [tf("نحو {0} خطوة", Math.round(t.walk / 0.76 / 100) * 100)];
+    if (wk.length > 1) rows.push(...rk(wk, 'walk'));
+    out.push({ k: 'walk', title: _t("الأكثر مشياً هذا الأسبوع"), name: cardPerson(t.id), big: km(t.walk), unit: _t("كم"), rows, foot });
+  }
+  let bestMet = null, bestNear = null;
+  for (const w of fr) {
+    const r = meetWith(me.pts, w.pts); if (r.together) continue;
+    const n = r.met.reduce((s, x) => s + x.n, 0);
+    if (n && (!bestMet || n > bestMet.n)) bestMet = { w, n, runs: r.met };
+    for (const x of r.near) if (!bestNear || x.d < bestNear.x.d) bestNear = { w, x };
+  }
+  if (bestMet) {
+    const long = bestMet.runs.slice().sort((a, b) => b.n - a.n)[0], nm = await placeName(long.la, long.ln), tot = bestMet.n * BK;
+    const rows = [tf("التقيتما {0} مرات", bestMet.runs.length), tf("أطول لقاء: {0}", fmtDur(long.n * BK)), cardWhen(long.t)];
+    if (nm) rows.push(tf("قرب «{0}»", nm));
+    out.push({ k: 'met', title: _t("لقاء هذا الأسبوع"), name: cardPerson(bestMet.w.id), big: fmtDur(tot), unit: '', rows, foot });
+  }
+  if (bestNear) {
+    const nm = await placeName(bestNear.x.la, bestNear.x.ln), rows = [cardWhen(bestNear.x.t)];
+    if (nm) rows.push(tf("قرب «{0}»", nm));
+    rows.push(_t("كنتما في الربع ساعة نفسه ولم تلتقيا"));
+    out.push({ k: 'near', title: _t("كدتما تلتقيان!"), name: cardPerson(bestNear.w.id), big: fmtKm(bestNear.x.d), unit: _t("بينكما"), rows, foot });
+  }
+  return out;
+}
+function wrapLines(g, text, maxW) {
+  const lines = []; let cur = '';
+  for (const w of String(text).split(' ')) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
+  if (cur) lines.push(cur); return lines;
+}
+function drawCard(c) {
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'), th = CARD_THEME[c.k] || CARD_THEME.sum, FONT = 'system-ui, "Segoe UI", Tajawal, Roboto, sans-serif';
+  const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, th[0]); gr.addColorStop(1, th[1]); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.globalAlpha = .12; g.fillStyle = '#fff'; g.beginPath(); g.arc(W * .9, H * .08, 270, 0, 7); g.fill(); g.beginPath(); g.arc(W * .06, H * .95, 340, 0, 7); g.fill(); g.globalAlpha = 1;
+  g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = '#fff';
+  g.font = `190px ${FONT}`; g.fillText(CARD_EMO[c.k] || '📍', W / 2, 300);
+  g.font = `bold 60px ${FONT}`; let y = 420; for (const l of wrapLines(g, c.title, W - 180)) { g.fillText(l, W / 2, y); y += 74; }
+  if (c.name) { g.font = `bold 78px ${FONT}`; g.fillText(c.name, W / 2, y + 30); y += 100; }
+  g.font = `bold 200px ${FONT}`; g.fillText(c.big, W / 2, y + 190); y += 210;
+  if (c.unit) { g.font = `bold 62px ${FONT}`; g.globalAlpha = .9; g.fillText(c.unit, W / 2, y + 40); g.globalAlpha = 1; y += 70; }
+  y += 40; g.font = `46px ${FONT}`;
+  for (const r of c.rows) { for (const l of wrapLines(g, r, W - 200).slice(0, 2)) { if (y > H - 150) break; g.fillText(l, W / 2, y); y += 60; } y += 6; }
+  g.globalAlpha = .85; g.font = `38px ${FONT}`; g.fillText(`${CFG.appName} • ${c.foot || ''}`, W / 2, H - 70);
+  return cv.toDataURL('image/png');
+}
+function cardsPaint() {
+  $('cards-img').src = CV.imgs[CV.i];
+  $('cards-dots').textContent = CV.imgs.map((_, i) => i === CV.i ? '●' : '○').join(' ');
+}
+function cardsShow(list) { CV.list = list; CV.imgs = list.map(drawCard); CV.i = 0; cardsPaint(); $('modal-cards').hidden = false; }
+function cardsStep(d) { if (!CV.imgs.length) return; CV.i = (CV.i + d + CV.imgs.length) % CV.imgs.length; cardsPaint(); }
+{ let x0 = null; const im = $('cards-img'); im.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true }); im.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) cardsStep(dx < 0 ? 1 : -1); }); }
+async function cardsShare() {
+  const url = CV.imgs[CV.i]; if (!url) return;
+  const text = tf("{0} – من تطبيق {1}", CV.list[CV.i].title, CFG.appName);
+  if (isNative) { if (window.AndroidBridge && typeof window.AndroidBridge.shareImage === 'function') { try { window.AndroidBridge.shareImage(url.split(',')[1], text); } catch { toast(_t("تعذرت المشاركة")); } } else toast(_t("لمشاركة الصورة حدّث التطبيق إلى 3.8")); return; }
+  try { const f = new File([await (await fetch(url)).blob()], 'makanona.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = url; a.download = 'makanona-card.png'; document.body.appendChild(a); a.click(); a.remove();
+}
+async function cardsOpen(endKey, auto) {
+  if (CARDS.busy) return; CARDS.busy = true;
+  try {
+    if (!auto) toast(_t("جارٍ تجهيز البطاقات..."));
+    const list = await buildCards(endKey, auto ? null : (m => toast(m)));
+    if (!list.length) { if (!auto) toast(_t("لا توجد حركة كافية في هذه الفترة لعرض بطاقات.")); return list; }
+    if (auto && (!S.started || document.hidden || $('modal-cards').hidden === false)) return null;
+    cardsShow(list); return list;
+  } catch (e) { console.error(e); if (!auto) toast(_t("تعذر تجهيز البطاقات")); }
+  finally { CARDS.busy = false; }
+}
+async function cardsAuto() {                                             // أسبوعياً: الجمعة (أو السبت والأحد إن فاتتك)
+  if (!S.started || CARDS.busy || !cardsOn() || !S.me || S.minor) return;
+  const back = (new Date().getDay() - 5 + 7) % 7; if (back > 2) return;
+  const fri = dayKey(Date.now() - back * 864e5), key = 'mk_cards_seen_' + S.uid;
+  if (lsg(key) === fri) return;
+  const list = await cardsOpen(fri, true);
+  if (list) lss(key, fri);
+}
+function renderCardsList() {
+  const el = $('cards-weeks'); if (!el) return;
+  const fri = dayKey(Date.now() - ((new Date().getDay() - 5 + 7) % 7) * 864e5), today = dayKey(Date.now());
+  $('cards-on').checked = lsg('mk_cards_off') !== '1'; $('cards-on').disabled = offOn('cards');
+  const ends = [today]; for (let i = 0; i < 4; i++) { const k = shiftDayKey(fri, -7 * i); if (!ends.includes(k)) ends.push(k); }
+  el.innerHTML = offOn('cards') ? `<p class="hint">${_t("هذه الميزة موقوفة مؤقتاً")}</p>` : ends.map((k, i) => `<button class="btn sm" data-act="cards-open" data-id="${k}">${i === 0 && k === today ? _t("آخر 7 أيام") : tf("أسبوع ينتهي {0}", cardDate(k))}</button>`).join('');
+}
+$('cards-on').onchange = e => { lss('mk_cards_off', e.target.checked ? null : '1'); };
 
 onAuthStateChanged(auth, u => {
   setTimeout(() => { instPing(auth.currentUser); flushErrs(); }, 5000);             // 44: إحصائيات التثبيت والأخطاء المؤجلة
@@ -1671,7 +1936,7 @@ function route() {
   const st = S.me.status;
   if (st === 'approved' || st === 'limited') {
     S.isAdmin = S.me.role === 'admin';
-    if (!S.me.phone || !S.me.birthYear) { if (S.started) stopMain(); showView('profile'); return; }
+    if (!S.me.phone || !S.me.birthYear) { if (S.started) stopMain(); if (!$('pf-phone').value && tgPre().phone) $('pf-phone').value = tgPre().phone; showView('profile'); return; }
     if (!S.gateOk) {
       if (S.fromSnap && !S.gateBg) { S.gateBg = true; S.gateOk = true; if (auth.currentUser) bgGate(); else S.needBgGate = true; }   // من الحفظ: فحص الجلسة في الخلفية دون انتظار
       else { gate(); return; }
@@ -1763,6 +2028,7 @@ function startMain() {
   try { S.frz = JSON.parse(localStorage.getItem('mk_frz_' + S.uid) || '{}') || {}; } catch { S.frz = {}; }
   $('tab-admin').hidden = !S.isAdmin;
   showView('main'); initMap(); setTab('map');
+  setTimeout(() => { cardsAuto().catch(console.error); }, 25000);
   ensureDirectory().then(() => (S.limited ? null : ensureIndex())).catch(console.error);
 
   if (!S.limited) {
@@ -3670,7 +3936,7 @@ function showSearch(v) {
   else if (S.mine[u]) sub = `<div class="st">${_t("مضاف إلى قائمتك، بانتظار موافقته")}</div>`;
   else if (S.reqs[u]) { sub = `<div class="st">${_t("طلب رؤية موقعك")}</div>`; btn = `<button class="btn sm primary" data-act="accept" data-id="${esc(u)}">${_t("قبول")}</button>`; }
   else btn = `<button class="btn sm primary" data-act="add" data-id="${esc(u)}">${_t("إرسال طلب")}</button>`;
-  $('srch-result').innerHTML = prow(v.name, null, sub, btn);
+  $('srch-result').innerHTML = prow(v.name, null, `<div class="st">${_t("رقم موثّق ✔")}</div>` + sub, btn);
 }
 async function refreshContacts() {
   const s = nat(); if (!s || !s.contacts) return toast(_t("اسمح بجهات الاتصال أولاً"));
@@ -3681,7 +3947,7 @@ async function refreshContacts() {
   const entries = Array.from(nums.entries()), found = new Map(), foundPhones = new Set();
   for (let i = 0; i < entries.length; i += 30) {
     await Promise.all(entries.slice(i, i + 30).map(async ([p, n]) => {
-      try { const sn = await get(ref(db, 'phoneIndex/' + await phoneHash(p))); if (sn.exists() && sn.val().uid !== S.uid) { found.set(sn.val().uid, { uid: sn.val().uid, saved: n }); foundPhones.add(p); S.phones[sn.val().uid] = p.replace('+', ''); } } catch {}
+      try { const sn = await get(ref(db, 'phoneIndex/' + await phoneHash(p))); if (sn.exists() && sn.val().uid !== S.uid && sn.val().v) { found.set(sn.val().uid, { uid: sn.val().uid, saved: n }); foundPhones.add(p); S.phones[sn.val().uid] = p.replace('+', ''); } } catch {}
     }));
   }
   S.nonMembers = entries.filter(([p]) => !foundPhones.has(p)).map(([p, n]) => ({ phone: p.replace('+', ''), saved: n }));
@@ -3693,6 +3959,7 @@ function renderMe() {
   const d = S.dir[S.uid] || {};
   if (document.activeElement !== $('me-name')) $('me-name').value = d.name || S.me?.name || '';
   $('me-phone').textContent = S.me?.phone || '';
+  { const pv = S.me?.phoneVerified; $('me-pv').innerHTML = pv ? `<span class="badge ok">${_t("رقم موثّق ✔")}</span>` : `<span class="badge warn">${_t("غير موثّق")}</span>`; $('tg-vrow').hidden = !!pv || !tgVerOn() || !S.me?.phone; renderCardsList(); }
   if (!S.pickColor) S.pickColor = d.color || COLORS[0];
   $('me-colors').innerHTML = COLORS.map(c => `<button style="--c:${c}" class="${c === S.pickColor ? 'on' : ''}" data-act="color" data-id="${c}" aria-label="${_t("لون")}"></button>`).join('');
   $('minor-note').hidden = !S.minor; $('lim-note').hidden = !S.limited; $('prox-card').hidden = S.limited;
@@ -3801,7 +4068,9 @@ function renderAdmin() {
   const invCard = `<div class="card"><div class="sw-row"><div><b>${_t("دعوات الأعضاء")}</b><p class="hint">${invOn ? tf("مفعّلة. انضم بها {0} خلال 14 يوماً.", viaMember.length) : _t("موقوفة: لا يُنشئ الأعضاء دعوات، ولا يُقبل أحد بدعوة عضو حتى تعيد تشغيلها.")}</p></div><button class="btn sm ${invOn ? 'danger' : 'primary'}" data-act="inv-toggle">${invOn ? _t("إيقاف فوري") : _t("إعادة تشغيل")}</button></div>${viaMember.slice(0, 10).map(u => `<div class="hint">${esc(tf("{0} بدعوة من {1} · {2}", S.users[u].name || '—', invBy(u), fmtDateY(S.users[u].createdAt)))}</div>`).join('')}</div>`;
   const modeCard = `<div class="card"><label class="sw-row"><span><b>${_t("عرض كل الأعضاء على الخريطة")}</b><br><span class="hint">${_t("للإشراف فقط. افتراضياً تظهر لك الخريطة أصدقاءك المتصلين فقط.")}</span></span><span class="switch"><input type="checkbox" data-adm-all ${S.adminAll ? 'checked' : ''} aria-label="${_t("عرض كل الأعضاء على الخريطة")}"><span></span></span></label></div>`;
   const msgCard = `<div class="card"><div class="sw-row"><span><b>${_t("رسائل للأعضاء")}</b><br><span class="hint">${_t("تصل إشعاراً على هواتفهم، وتظهر عند فتح التطبيق حتى يضغطوا «تم». ولكل عضو زر «رسالة» في بطاقته.")}</span></span><span class="acts"><button class="btn sm" data-act="amw-all">${_t("رسالة للجميع")}</button><button class="btn sm" data-act="ann-new">${_t("إعلان عام")}</button></span></div><p class="hint">${esc(tf("الإعلانات العامة تبقى في زر الإعلانات على الخريطة مع عدّاد غير المقروء. المنشور الآن: {0}", annList().length))}</p></div>`;
-  $('adm-members').innerHTML = modeCard + invCard + msgCard + sickCard + reqHtml + verCard + (ids.length ? ids.map(u => {
+  const pvStat = (() => { const a = ids.filter(u => S.users[u].phone), c = { tg: 0, admin: 0, bulk: 0 }; for (const u of a) { const v = S.users[u].phoneVerified; if (v && c[v.by] != null) c[v.by]++; } return { n: c.tg + c.admin + c.bulk, tot: a.length, ...c }; })();
+  const pvCard = `<div class="card"><div class="sw-row"><div><b>${_t("توثيق الأرقام")}</b><p class="hint">${tf("موثّق {0} من {1}: تلغرام {2}، يدوي {3}، جماعي {4}.", pvStat.n, pvStat.tot, pvStat.tg, pvStat.admin, pvStat.bulk)}</p><p class="hint">${_t("غير الموثّق لا يظهر في البحث بالرقم.")}</p></div><button class="btn sm primary" data-act="pv-bulk">${_t("توثيق كل الحاليين")}</button></div></div>`;
+  $('adm-members').innerHTML = modeCard + invCard + pvCard + msgCard + sickCard + reqHtml + verCard + (ids.length ? ids.map(u => {
     const x = S.users[u], self = u === S.uid, name = S.dir[u]?.name || x.name, waiting = x.status === 'pending' || x.status === 'limited';
     const badge = x.status === 'limited' ? `<span class="badge warn">${_t("قيد الاعتماد")}</span>` : x.status === 'pending' ? `<span class="badge warn">${_t("بانتظار الموافقة")}</span>` : x.status === 'approved' ? `<span class="badge ok">${_t("مفعّل")}</span>` : `<span class="badge bad">${_t("معطّل")}</span>`;
     const role = x.role === 'admin' ? ` <span class="badge">${_t("مشرف")}</span>` : '';
@@ -3811,13 +4080,14 @@ function renderAdmin() {
     else if (x.status === 'approved' && !self) b = `<button class="btn sm danger" data-act="disable" data-id="${esc(u)}">${_t("تعطيل")}</button><button class="btn sm" data-act="role" data-id="${esc(u)}">${x.role === 'admin' ? _t("إلغاء الإشراف") : _t("ترقية لمشرف")}</button>`;
     else if (x.status === 'disabled') b = `<button class="btn sm primary" data-act="enable" data-id="${esc(u)}">${_t("إعادة تفعيل")}</button>`;
     b += `<button class="btn sm" data-act="edit" data-id="${esc(u)}">${_t("الرقم والميلاد")}</button>`;
+    if (x.phone) b += x.phoneVerified ? `<button class="btn sm" data-act="pv-clear" data-id="${esc(u)}">${_t("إلغاء توثيق الرقم")}</button>` : `<button class="btn sm primary" data-act="pv-set" data-id="${esc(u)}">${_t("توثيق الرقم ✔")}</button>`;
     b += `<button class="btn sm" data-act="plan-edit" data-id="${esc(u)}">${_t("السجل الطويل")}</button>`;
     if (u !== S.uid) b += `<button class="btn sm" data-act="wake" data-id="${esc(u)}">${_t("إيقاظ")}</button>`;
     b += `<button class="btn sm" data-act="vl-edit" data-id="${esc(u)}">${_t("سجل المشاهدين")}: ${(S.perks || {})[u]?.viewlog === true ? _t("مفعّل") : _t("متوقف")}</button>`;
     if (x.birthYear && isMinor(x.birthYear)) b += `<button class="btn sm" data-act="guard-edit" data-id="${esc(u)}">${_t("أولياء الأمور")}</button>`;
     if (!self && x.status !== 'disabled') b += `<button class="btn sm" data-act="end-session" data-id="${esc(u)}">${_t("إنهاء جلسته")}</button>`;
     if (!self && x.status === 'approved') b += `<button class="btn sm" data-act="amw-one" data-id="${esc(u)}">${_t("رسالة")}</button>`;
-    return `<div class="card"><div class="sw-row"><div><b>${esc(name)}${self ? ` ${_t("(أنت)")}` : ''}</b>${role}${kid}<div class="hint" dir="ltr" style="text-align:right">${esc(x.email || '')}</div><div class="hint" dir="ltr" style="text-align:right">${esc(x.phone || _t("بدون رقم"))} / ${esc(x.birthYear || _t("بدون سنة ميلاد"))}</div>${infoLine(u)}${guardLine(u)}${planLine(u)}${diagLine(u)}${admLine(u)}</div>${badge}</div><div class="acts">${b}</div></div>`;
+    return `<div class="card"><div class="sw-row"><div><b>${esc(name)}${self ? ` ${_t("(أنت)")}` : ''}</b>${role}${kid}<div class="hint" dir="ltr" style="text-align:right">${esc(x.email || '')}</div><div class="hint" dir="ltr" style="text-align:right">${esc(x.phone || _t("بدون رقم"))}${x.phoneVerified ? ' ✔' : ''} / ${esc(x.birthYear || _t("بدون سنة ميلاد"))}</div>${infoLine(u)}${guardLine(u)}${planLine(u)}${diagLine(u)}${admLine(u)}</div>${badge}</div><div class="acts">${b}</div></div>`;
   }).join('') : `<div class="card"><p class="hint">${_t("لا توجد حسابات.")}</p></div>`);
 }
 function setAdm(t) {
@@ -3833,7 +4103,8 @@ $('adm-seg').onclick = e => { const b = e.target.closest('button'); if (b) setAd
 async function indexFor(uid, phone, name) {
   const h = await phoneHash(phone), sn = await get(ref(db, 'phoneIndex/' + h));
   if (sn.exists() && sn.val().uid !== uid) return { h, conflict: true };
-  return { h, value: { uid } };
+  const x = S.users && S.users[uid], pv = x && x.phoneVerified;
+  return { h, value: (pv && x.phone === phone) ? { uid, v: pv.at, m: pv.by } : { uid } };
 }
 async function dropIndex(uid, phone) {
   if (!phone) return {};
@@ -3851,7 +4122,7 @@ $('ed-ok').onclick = async () => {
   const id = S.editId, x = S.users[id], phone = normPhone($('ed-phone').value), by = parseYear($('ed-birth').value);
   if (!phone || !by) return toast(_t("تحقق من الرقم وسنة الميلاد"));
   const ups = { ['users/' + id + '/phone']: phone, ['users/' + id + '/birthYear']: by };
-  if (x.phone && x.phone !== phone) Object.assign(ups, await dropIndex(id, x.phone));
+  if (x.phone && x.phone !== phone) { Object.assign(ups, await dropIndex(id, x.phone)); if (x.phoneVerified) ups['users/' + id + '/phoneVerified'] = null; }
   if (x.status === 'approved') {
     const ix = await indexFor(id, phone, S.dir[id]?.name || x.name);
     if (ix.conflict) toast(_t("تنبيه: هذا الرقم مسجّل لحساب آخر، لم يُفهرس.")); else ups['phoneIndex/' + ix.h] = ix.value;
@@ -3988,7 +4259,7 @@ async function approveUser(id) {
 /* ====================== 44: مفاتيح الميزات، الردود، الإعلانات، الأخطاء، الإحصائيات ====================== */
 /* مفاتيح الميزات (publicConfig/off): true = الميزة موقوفة. تُقرأ حيّة فتُطبَّق فوراً */
 function offOn(k) { return !!(typeof PUB !== 'undefined' && PUB.off && PUB.off[k] === true); }
-const FLAGS = [['react', "الردود السريعة"], ['qr', "الإضافة برمز QR"], ['wake', "إيقاظ هاتف الصديق"], ['gmap', "خريطة Google"], ['hist', "سجل التنقلات للأصدقاء"], ['rshare', "مشاركة التقارير"], ['share', "مشاركة الموقع برابط"], ['trip', "أنا في الطريق إليك"]];
+const FLAGS = [['react', "الردود السريعة"], ['qr', "الإضافة برمز QR"], ['wake', "إيقاظ هاتف الصديق"], ['gmap', "خريطة Google"], ['hist', "سجل التنقلات للأصدقاء"], ['rshare', "مشاركة التقارير"], ['share', "مشاركة الموقع برابط"], ['trip', "أنا في الطريق إليك"], ['tgv', "توثيق الرقم عبر تلغرام"], ['tgl', "الدخول عبر تلغرام"], ['cards', "بطاقات الملخص الأسبوعية"]];
 function applyFlags() { if (!S.started) return; if (S.person) renderPerson(); if (S.tab === 'me') renderMe(); if (S.tab === 'admin') renderFlags(); }
 function renderFlags() {
   const el = $('flags-list'); if (!el) return;
@@ -4348,6 +4619,37 @@ const ACTIONS = {
     let n = 0; const t = setInterval(() => { const s = nat(); if ((s && s.contacts) || ++n > 40) { clearInterval(t); if (s && s.contacts) refreshContacts(); else renderContacts(); } }, 800);
   },
   'phone-change': () => { $('ph-new').value = ''; $('modal-phone').hidden = false; },
+  'tg-verify': () => tgVerify(),
+  'pv-set': async id => {
+    const x = S.users[id]; if (!x || !x.phone) return toast(_t("لا يوجد رقم"));
+    const at = Date.now(), ups = { ['users/' + id + '/phoneVerified']: { at, by: 'admin' } };
+    if (x.status === 'approved') { const ix = await indexFor(id, x.phone); if (ix.conflict) toast(_t("تنبيه: هذا الرقم مسجّل لحساب آخر، لم يُفهرس.")); else ups['phoneIndex/' + ix.h] = { uid: id, v: at, m: 'admin' }; }
+    try { await update(ref(db), ups); toast(_t("تم توثيق الرقم ✔")); } catch { toast(_t("تعذر الحفظ")); }
+  },
+  'pv-clear': async id => {
+    const x = S.users[id]; if (!x || !(await ask(_t("إلغاء توثيق هذا الرقم؟ لن يظهر في البحث بالرقم."), _t("إلغاء التوثيق")))) return;
+    const ups = { ['users/' + id + '/phoneVerified']: null };
+    if (x.phone) { const h = await phoneHash(x.phone), sn = await get(ref(db, 'phoneIndex/' + h)); if (sn.exists() && sn.val().uid === id) ups['phoneIndex/' + h] = { uid: id }; }
+    try { await update(ref(db), ups); toast(_t("أُلغي التوثيق")); } catch { toast(_t("تعذر الحفظ")); }
+  },
+  'pv-bulk': async () => {
+    const todo = Object.entries(S.users || {}).filter(([, x]) => x && x.phone && !x.phoneVerified && (x.status === 'approved' || x.status === 'limited'));
+    if (!todo.length) return toast(_t("كل المشتركين موثّقون مسبقاً"));
+    if (!(await ask(tf("توثيق أرقام {0} مشتركاً دفعة واحدة؟ افعل ذلك فقط إن كنت متأكداً أنهم حقيقيون.", todo.length), _t("توثيق الكل")))) return;
+    const at = Date.now(); let ok = 0, skip = 0, ups = {}, n = 0;
+    try {
+      for (const [id, x] of todo) {
+        ups['users/' + id + '/phoneVerified'] = { at, by: 'bulk' }; n++; ok++;
+        if (x.status === 'approved') { const ix = await indexFor(id, x.phone); if (ix.conflict) skip++; else ups['phoneIndex/' + ix.h] = { uid: id, v: at, m: 'bulk' }; }
+        if (n >= 40) { await update(ref(db), ups); ups = {}; n = 0; }
+      }
+      if (n) await update(ref(db), ups);
+      toast(tf("تم توثيق {0} مشتركاً", ok) + (skip ? ' ' + tf("وتخطّي {0} لتعارض الرقم", skip) : ''));
+    } catch { toast(_t("تعذر الحفظ")); }
+  },
+  'cards-open': id => cardsOpen(id, false),
+  'cards-prev': () => cardsStep(-1), 'cards-next': () => cardsStep(1), 'cards-share': () => cardsShare(),
+  'cards-close': () => { $('modal-cards').hidden = true; },
   'phone-cancel': async () => { if (await ask(_t("إلغاء طلب تعديل الرقم؟"), _t("إلغاء الطلب"))) await remove(ref(db, 'phoneReq/' + S.uid)); },
   'ph-ok': async id => {
     const rq = S.phoneReqs[id]; if (!rq || rq.status !== 'pending') return;
@@ -4355,6 +4657,7 @@ const ACTIONS = {
     if (ix.conflict) return toast(_t("هذا الرقم مسجّل لحساب آخر. ارفض الطلب مع ذكر السبب."));
     const ups = { ['users/' + id + '/phone']: rq.phone, ['phoneReq/' + id]: { ...rq, status: 'approved', decidedAt: Date.now() } };
     if (x?.phone) Object.assign(ups, await dropIndex(id, x.phone));
+    if (x?.phoneVerified && x.phone !== rq.phone) ups['users/' + id + '/phoneVerified'] = null;
     if (x?.status === 'approved') ups['phoneIndex/' + ix.h] = ix.value;
     await update(ref(db), ups); toast(_t("تم قبول الرقم الجديد"));
   },
@@ -4555,7 +4858,7 @@ const ACTIONS = {
     if (!p) return toast(_t("رقم غير صحيح"));
     if (p === S.me.phone) return toast(_t("هذا رقمك"));
     const sn = await get(ref(db, 'phoneIndex/' + await phoneHash(p)));
-    if (!sn.exists() || sn.val().uid === S.uid) { S.srch = null; $('srch-result').innerHTML = `<p class="hint">${_t("لا يوجد مشترك بهذا الرقم.")}</p>`; return; }
+    if (!sn.exists() || sn.val().uid === S.uid || !sn.val().v) { S.srch = null; $('srch-result').innerHTML = `<p class="hint">${_t("لا يوجد مشترك بهذا الرقم.")}</p><p class="hint">${_t("يظهر في البحث من وثّق رقمه فقط.")}</p>`; return; }
     const v = sn.val(), vn = dispName(v.uid) !== '—' ? dispName(v.uid) : p; S.srch = { uid: v.uid, name: vn };   // 40: الفهرس بلا اسم، فنعرض الرقم
     if (S.mine[v.uid]) toast(tf("{0} مضاف إلى قائمتك", (vn)));
     showSearch(S.srch);
@@ -5179,6 +5482,7 @@ window.__back = () => {
   if (vis('modal-admsg')) { ackAdminMsg(); return true; }
   if (vis('modal-place')) { $('pl-no').click(); return true; }
   if (vis('modal-nick')) { $('nick-no').click(); return true; }
+  if (vis('modal-cards')) { $('modal-cards').hidden = true; return true; }
   if (vis('modal-phone')) { $('ph-no').click(); return true; }
   if (vis('modal-del')) { $('del-no').click(); return true; }
   if (vis('modal')) { ($('modal-no').hidden ? $('modal-ok') : $('modal-no')).click(); return true; }
