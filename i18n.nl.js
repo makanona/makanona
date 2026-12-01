@@ -1400,4 +1400,6 @@ window.I18N.nl = {
 "بطاقات تُحسب على هاتفك من سجل الحركة: ملخص أسبوعك، والأكثر قيادة، والأكثر مشياً، واللقاءات. تظهر تلقائياً كل جمعة.": "Kaarten die op je telefoon worden berekend uit je bewegingsgeschiedenis: je week, meest gereden, meest gelopen en ontmoetingen. Ze verschijnen elke vrijdag automatisch.",
 "عرض بطاقات الأسبوع كل جمعة": "Weekkaarten elke vrijdag tonen",
 "مشاركة كصورة": "Delen als afbeelding",
+"رقمك موثّق. اربط حسابك بتلغرام لتتمكن من «الدخول عبر تلغرام» بدون كلمة مرور.": "Je nummer is geverifieerd. Koppel je account aan Telegram om zonder wachtwoord met Telegram in te loggen.",
+"ربط تلغرام بحسابي": "Telegram aan mijn account koppelen",
 };

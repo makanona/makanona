@@ -552,7 +552,7 @@ window.APP_CONFIG = {
     for (var i = 0; i < L.length; i++) { var c = String(L[i]).toLowerCase().slice(0, 2); if (SUP.indexOf(c) >= 0) { pick = c; break; } }
   }
   window.LANGS = SUP; window.LANG = pick;
-  if (pick !== 'ar') document.write('<script src="i18n.' + pick + '.js?v=47"><\/script>');
+  if (pick !== 'ar') document.write('<script src="i18n.' + pick + '.js?v=48"><\/script>');
 })();
 </script>
 <script>
@@ -777,7 +777,7 @@ window.APP_CONFIG = {
     <div class="card" id="prof-card">
       <label>الاسم<input id="me-name" maxlength="60"></label>
       <div class="hint">رقم الهاتف: <span id="me-phone" dir="ltr"></span> <span id="me-pv"></span></div>
-      <div id="tg-vrow" hidden><p class="hint">وثّق رقمك عبر تلغرام فتظهر بجانبه علامة ✔ ويجدك أصدقاؤك بالبحث برقمك. بدون التوثيق لا تظهر في البحث بالأرقام.</p><button class="btn sm primary" id="tg-vbtn" data-act="tg-verify">توثيق رقمي عبر تلغرام</button><p class="hint" id="tg-vmsg"></p></div>
+      <div id="tg-vrow" hidden><p class="hint" id="tg-vhint">وثّق رقمك عبر تلغرام فتظهر بجانبه علامة ✔ ويجدك أصدقاؤك بالبحث برقمك. بدون التوثيق لا تظهر في البحث بالأرقام.</p><button class="btn sm primary" id="tg-vbtn" data-act="tg-verify">توثيق رقمي عبر تلغرام</button><p class="hint" id="tg-vmsg"></p></div>
       <div id="phone-req" class="hint"></div>
       <button class="btn sm" id="phone-btn" data-act="phone-change">طلب تعديل الرقم</button>
       <div style="font-weight:500;font-size:14px;color:var(--ink2)" id="me-colors-l">اللون على الخريطة</div>
@@ -1339,7 +1339,7 @@ const planKeep = p => (p && p.days > PRUNE_DAYS && Date.now() <= (Number(p.until
 const planActive = p => !!(p && p.days > PRUNE_DAYS && Date.now() <= (Number(p.until) || 0));
 const myKeep = () => planKeep(S.plan);
 const fmtDateY = ts => new Date(ts).toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' });
-const UI_VERSION = '47';
+const UI_VERSION = '48';
 // الواجهة الجديدة هي الأساس للجميع؛ «الواجهة السابقة» اختيار مؤقت لكل مستخدم على هاتفه (أو ?ui=27 / ?ui=28)
 // الميزات الجديدة توضع في الواجهة الجديدة فقط، والسابقة تُحذف لاحقاً
 const UI28 = (() => { try { const q = new URLSearchParams(location.search).get('ui'); if (q === '27') localStorage.setItem('mk_ui', 'old'); else if (q === '28') localStorage.removeItem('mk_ui'); localStorage.removeItem('mk_ui28'); return localStorage.getItem('mk_ui') !== 'old'; } catch { return true; } })();
@@ -3959,7 +3959,7 @@ function renderMe() {
   const d = S.dir[S.uid] || {};
   if (document.activeElement !== $('me-name')) $('me-name').value = d.name || S.me?.name || '';
   $('me-phone').textContent = S.me?.phone || '';
-  { const pv = S.me?.phoneVerified; $('me-pv').innerHTML = pv ? `<span class="badge ok">${_t("رقم موثّق ✔")}</span>` : `<span class="badge warn">${_t("غير موثّق")}</span>`; $('tg-vrow').hidden = !!pv || !tgVerOn() || !S.me?.phone; renderCardsList(); }
+  { const pv = S.me?.phoneVerified; $('me-pv').innerHTML = pv ? `<span class="badge ok">${_t("رقم موثّق ✔")}</span>` : `<span class="badge warn">${_t("غير موثّق")}</span>`; $('tg-vrow').hidden = !tgVerOn() || !S.me?.phone; $('tg-vhint').textContent = pv ? _t("رقمك موثّق. اربط حسابك بتلغرام لتتمكن من «الدخول عبر تلغرام» بدون كلمة مرور.") : _t("وثّق رقمك عبر تلغرام فتظهر بجانبه علامة ✔ ويجدك أصدقاؤك بالبحث برقمك. بدون التوثيق لا تظهر في البحث بالأرقام."); $('tg-vbtn').textContent = pv ? _t("ربط تلغرام بحسابي") : _t("توثيق رقمي عبر تلغرام"); renderCardsList(); }
   if (!S.pickColor) S.pickColor = d.color || COLORS[0];
   $('me-colors').innerHTML = COLORS.map(c => `<button style="--c:${c}" class="${c === S.pickColor ? 'on' : ''}" data-act="color" data-id="${c}" aria-label="${_t("لون")}"></button>`).join('');
   $('minor-note').hidden = !S.minor; $('lim-note').hidden = !S.limited; $('prox-card').hidden = S.limited;

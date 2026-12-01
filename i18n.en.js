@@ -1400,4 +1400,6 @@ window.I18N.en = {
 "بطاقات تُحسب على هاتفك من سجل الحركة: ملخص أسبوعك، والأكثر قيادة، والأكثر مشياً، واللقاءات. تظهر تلقائياً كل جمعة.": "Cards calculated on your phone from your movement history: your week in review, most driving, most walking and meetings. They appear automatically every Friday.",
 "عرض بطاقات الأسبوع كل جمعة": "Show the weekly cards every Friday",
 "مشاركة كصورة": "Share as image",
+"رقمك موثّق. اربط حسابك بتلغرام لتتمكن من «الدخول عبر تلغرام» بدون كلمة مرور.": "Your number is verified. Link your account to Telegram so you can use “Sign in with Telegram” without a password.",
+"ربط تلغرام بحسابي": "Link Telegram to my account",
 };

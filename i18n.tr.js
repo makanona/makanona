@@ -1400,4 +1400,6 @@ window.I18N.tr = {
 "بطاقات تُحسب على هاتفك من سجل الحركة: ملخص أسبوعك، والأكثر قيادة، والأكثر مشياً، واللقاءات. تظهر تلقائياً كل جمعة.": "Hareket geçmişinizden telefonunuzda hesaplanan kartlar: haftanın özeti, en çok sürüş, en çok yürüyüş ve buluşmalar. Her cuma otomatik görünür.",
 "عرض بطاقات الأسبوع كل جمعة": "Hafta kartlarını her cuma göster",
 "مشاركة كصورة": "Resim olarak paylaş",
+"رقمك موثّق. اربط حسابك بتلغرام لتتمكن من «الدخول عبر تلغرام» بدون كلمة مرور.": "Numaranız doğrulandı. Şifresiz “Telegram ile giriş yap” özelliğini kullanmak için hesabınızı Telegram’a bağlayın.",
+"ربط تلغرام بحسابي": "Telegram’ı hesabıma bağla",
 };

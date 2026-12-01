@@ -1400,4 +1400,6 @@ window.I18N.fr = {
 "بطاقات تُحسب على هاتفك من سجل الحركة: ملخص أسبوعك، والأكثر قيادة، والأكثر مشياً، واللقاءات. تظهر تلقائياً كل جمعة.": "Des cartes calculées sur votre téléphone à partir de votre historique de déplacements : votre semaine, le plus de conduite, le plus de marche et les rencontres. Elles s’affichent automatiquement chaque vendredi.",
 "عرض بطاقات الأسبوع كل جمعة": "Afficher les cartes de la semaine chaque vendredi",
 "مشاركة كصورة": "Partager en image",
+"رقمك موثّق. اربط حسابك بتلغرام لتتمكن من «الدخول عبر تلغرام» بدون كلمة مرور.": "Votre numéro est vérifié. Liez votre compte à Telegram pour vous connecter avec Telegram sans mot de passe.",
+"ربط تلغرام بحسابي": "Lier Telegram à mon compte",
 };
