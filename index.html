@@ -552,7 +552,7 @@ window.APP_CONFIG = {
     for (var i = 0; i < L.length; i++) { var c = String(L[i]).toLowerCase().slice(0, 2); if (SUP.indexOf(c) >= 0) { pick = c; break; } }
   }
   window.LANGS = SUP; window.LANG = pick;
-  if (pick !== 'ar') document.write('<script src="i18n.' + pick + '.js?v=48"><\/script>');
+  if (pick !== 'ar') document.write('<script src="i18n.' + pick + '.js?v=49"><\/script>');
 })();
 </script>
 <script>
@@ -1339,7 +1339,7 @@ const planKeep = p => (p && p.days > PRUNE_DAYS && Date.now() <= (Number(p.until
 const planActive = p => !!(p && p.days > PRUNE_DAYS && Date.now() <= (Number(p.until) || 0));
 const myKeep = () => planKeep(S.plan);
 const fmtDateY = ts => new Date(ts).toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' });
-const UI_VERSION = '48';
+const UI_VERSION = '49';
 // الواجهة الجديدة هي الأساس للجميع؛ «الواجهة السابقة» اختيار مؤقت لكل مستخدم على هاتفه (أو ?ui=27 / ?ui=28)
 // الميزات الجديدة توضع في الواجهة الجديدة فقط، والسابقة تُحذف لاحقاً
 const UI28 = (() => { try { const q = new URLSearchParams(location.search).get('ui'); if (q === '27') localStorage.setItem('mk_ui', 'old'); else if (q === '28') localStorage.removeItem('mk_ui'); localStorage.removeItem('mk_ui28'); return localStorage.getItem('mk_ui') !== 'old'; } catch { return true; } })();
@@ -1661,16 +1661,21 @@ const TG = { poll: null };
 function tgUrl() { return (PUB.tg && PUB.tg.url) || ''; }
 function tgVerOn() { return !!tgUrl() && !!(PUB.tg && PUB.tg.bot) && !offOn('tgv'); }
 function tgLoginOn() { return !!tgUrl() && !!(PUB.tg && PUB.tg.login) && !offOn('tgl'); }
-function tgPre() { try { return JSON.parse(sessionStorage.getItem('mk_tgpre') || '{}') || {}; } catch { return {}; } }
+function tgPre() { try { return JSON.parse(localStorage.getItem('mk_tgpre') || sessionStorage.getItem('mk_tgpre') || '{}') || {}; } catch { return {}; } }
+const TGP = 'mk_tgpend';                                                // 49: طلب تلغرام المفتوح يُحفظ لأن النظام قد يغلق الصفحة أثناء الانتقال لتلغرام
+function tgPend(v) { try { if (v === undefined) { const o = JSON.parse(localStorage.getItem(TGP) || 'null'); return o && Date.now() - o.at < 10 * 60e3 ? o : null; } if (v) localStorage.setItem(TGP, JSON.stringify(v)); else localStorage.removeItem(TGP); } catch { return null; } }
 async function tgCall(path, body) {
-  const r = await fetch(tgUrl() + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  const r = await fetch((tgUrl() || TG.url || '') + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(j.error || 'tg'), { status: r.status });
   return j;
 }
-function tgWait(nonce, link, onDone, onFail, setMsg) {
-  clearInterval(TG.poll); const t0 = Date.now(); let busy = false;
-  openExternal(link);
+function tgWait(nonce, link, onDone, onFail, setMsg, mode, t0) {
+  clearInterval(TG.poll); t0 = t0 || Date.now(); let busy = false;
+  if (mode) tgPend({ n: nonce, m: mode, at: t0, u: tgUrl() || TG.url || '' });
+  const done = onDone, fail = onFail;
+  onDone = j => { tgPend(null); done(j); }; onFail = m => { tgPend(null); fail(m); };
+  if (link) openExternal(link);
   TG.poll = setInterval(async () => {
     if (busy) return; busy = true;
     try {
@@ -1691,8 +1696,13 @@ async function tgVerify() {
   try {
     const j = await tgCall('/v/start', { idToken: await u.getIdToken() });
     msg(_t("افتح تلغرام واضغط «ابدأ» ثم شارك رقمك."));
-    tgWait(j.nonce, j.link, () => { b.disabled = false; msg(''); toast(_t("تم توثيق رقمك ✔")); }, m => { b.disabled = false; msg(m); }, msg);
+    tgWaitV(j.nonce, j.link);
   } catch { b.disabled = false; msg(_t("تعذر الاتصال بخادم التوثيق. حاول لاحقاً.")); }
+}
+function tgWaitV(nonce, link, t0) {
+  const b = $('tg-vbtn'), msg = m => { $('tg-vmsg').textContent = m; };
+  b.disabled = true;
+  tgWait(nonce, link, () => { b.disabled = false; msg(''); toast(_t("تم توثيق رقمك ✔")); }, m => { b.disabled = false; msg(m); }, msg, 'v', t0);
 }
 $('btn-tg').onclick = async () => {
   const b = $('btn-tg'), msg = m => { $('tg-lmsg').textContent = m; };
@@ -1700,19 +1710,32 @@ $('btn-tg').onclick = async () => {
   try {
     const j = await tgCall('/l/start');
     msg(_t("افتح تلغرام واضغط «ابدأ» ثم شارك رقمك."));
-    tgWait(j.nonce, j.link, async r => {
-      try {
-        try { sessionStorage.setItem('mk_tgpre', JSON.stringify({ phone: r.phone || '', name: r.name || '', isNew: !!r.isNew })); } catch {}
-        await signInWithCustomToken(auth, r.token);
-      } catch (e) { $('auth-err').textContent = authErr(e); }
-      b.disabled = false; msg('');
-    }, m => { b.disabled = false; msg(''); $('auth-err').textContent = m; }, msg);
+    tgWaitL(j.nonce, j.link);
   } catch (e) { b.disabled = false; msg(''); $('auth-err').textContent = e.status === 503 ? _t("الدخول بتلغرام غير مفعّل حالياً.") : _t("تعذر الاتصال بخادم تلغرام. حاول لاحقاً."); }
 };
+function tgWaitL(nonce, link, t0) {
+  const b = $('btn-tg'), msg = m => { $('tg-lmsg').textContent = m; };
+  b.disabled = true;
+  tgWait(nonce, link, async r => {
+    try {
+      try { if (r.isNew) localStorage.setItem('mk_tgpre', JSON.stringify({ phone: r.phone || '', name: r.name || '', isNew: true })); else { localStorage.removeItem('mk_tgpre'); sessionStorage.removeItem('mk_tgpre'); } } catch {}
+      await signInWithCustomToken(auth, r.token);
+    } catch (e) { $('auth-err').textContent = authErr(e); }
+    b.disabled = false; msg('');
+  }, m => { b.disabled = false; msg(''); $('auth-err').textContent = m; }, msg, 'l', t0);
+}
+(function tgResume() {                                                  // 49: أكمل الدخول/التوثيق بعد إعادة فتح الصفحة
+  const p = tgPend(); if (!p || !p.n) return;
+  TG.url = p.u || '';
+  if (!TG.url) return tgPend(null);
+  const msg = p.m === 'l' ? (m => { $('tg-lmsg').textContent = m; }) : (m => { $('tg-vmsg').textContent = m; });
+  msg(_t("بانتظار ردّك في تلغرام..."));
+  if (p.m === 'l') tgWaitL(p.n, null, p.at); else if (p.m === 'v') tgWaitV(p.n, null, p.at); else tgPend(null);
+})();
 async function tgClaim() {                                              // بعد إكمال البيانات: إن طابق رقمُ الحساب رقمَ تلغرام وُثّق تلقائياً
   if (!tgPre().phone || !tgUrl()) return;
   try { const j = await tgCall('/claim', { idToken: await auth.currentUser.getIdToken() }); if (j.verified) toast(_t("تم توثيق رقمك ✔")); } catch {}
-  try { sessionStorage.removeItem('mk_tgpre'); } catch {}
+  try { sessionStorage.removeItem('mk_tgpre'); localStorage.removeItem('mk_tgpre'); } catch {}
 }
 
 /* ---------- 47: بطاقات الملخص الأسبوعي (تُحسب على الهاتف من السجل ولا يُرسل شيء) ---------- */
