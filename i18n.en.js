@@ -1402,4 +1402,7 @@ window.I18N.en = {
 "مشاركة كصورة": "Share as image",
 "رقمك موثّق. اربط حسابك بتلغرام لتتمكن من «الدخول عبر تلغرام» بدون كلمة مرور.": "Your number is verified. Link your account to Telegram so you can use “Sign in with Telegram” without a password.",
 "ربط تلغرام بحسابي": "Link Telegram to my account",
+"تعذر إكمال العملية من الخادم. حاول لاحقاً.": "The server could not complete the request. Try again later.",
+"فتح تلغرام": "Open Telegram",
+"لم يصل طلبك إلى البوت بعد. اضغط «فتح تلغرام» ثم «ابدأ».": "Your request has not reached the bot yet. Tap “Open Telegram”, then “Start”.",
 };

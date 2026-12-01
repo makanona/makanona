@@ -1402,4 +1402,7 @@ window.I18N.fr = {
 "مشاركة كصورة": "Partager en image",
 "رقمك موثّق. اربط حسابك بتلغرام لتتمكن من «الدخول عبر تلغرام» بدون كلمة مرور.": "Votre numéro est vérifié. Liez votre compte à Telegram pour vous connecter avec Telegram sans mot de passe.",
 "ربط تلغرام بحسابي": "Lier Telegram à mon compte",
+"تعذر إكمال العملية من الخادم. حاول لاحقاً.": "Le serveur n’a pas pu terminer l’opération. Réessayez plus tard.",
+"فتح تلغرام": "Ouvrir Telegram",
+"لم يصل طلبك إلى البوت بعد. اضغط «فتح تلغرام» ثم «ابدأ».": "Votre demande n’est pas encore arrivée au bot. Appuyez sur « Ouvrir Telegram », puis sur « Démarrer ».",
 };

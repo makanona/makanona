@@ -1402,4 +1402,7 @@ window.I18N.de = {
 "مشاركة كصورة": "Als Bild teilen",
 "رقمك موثّق. اربط حسابك بتلغرام لتتمكن من «الدخول عبر تلغرام» بدون كلمة مرور.": "Deine Nummer ist verifiziert. Verknüpfe dein Konto mit Telegram, um dich ohne Passwort mit Telegram anzumelden.",
 "ربط تلغرام بحسابي": "Telegram mit meinem Konto verknüpfen",
+"تعذر إكمال العملية من الخادم. حاول لاحقاً.": "Der Server konnte den Vorgang nicht abschließen. Versuche es später erneut.",
+"فتح تلغرام": "Telegram öffnen",
+"لم يصل طلبك إلى البوت بعد. اضغط «فتح تلغرام» ثم «ابدأ».": "Deine Anfrage ist noch nicht beim Bot angekommen. Tippe auf „Telegram öffnen“ und dann auf „Start“.",
 };

@@ -1402,4 +1402,7 @@ window.I18N.tr = {
 "مشاركة كصورة": "Resim olarak paylaş",
 "رقمك موثّق. اربط حسابك بتلغرام لتتمكن من «الدخول عبر تلغرام» بدون كلمة مرور.": "Numaranız doğrulandı. Şifresiz “Telegram ile giriş yap” özelliğini kullanmak için hesabınızı Telegram’a bağlayın.",
 "ربط تلغرام بحسابي": "Telegram’ı hesabıma bağla",
+"تعذر إكمال العملية من الخادم. حاول لاحقاً.": "Sunucu işlemi tamamlayamadı. Daha sonra tekrar deneyin.",
+"فتح تلغرام": "Telegram’ı aç",
+"لم يصل طلبك إلى البوت بعد. اضغط «فتح تلغرام» ثم «ابدأ».": "İsteğiniz henüz bota ulaşmadı. “Telegram’ı aç”a, ardından “Başlat”a dokunun.",
 };
