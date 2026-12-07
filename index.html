@@ -121,7 +121,7 @@ button.chip{cursor:pointer;background:#fff;color:var(--ink)}
 .mk-pin{position:absolute;left:8px;top:20px;width:44px;height:44px;background:#fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 3px 10px #0006}
 .mk-ph{position:absolute;inset:4px;border-radius:50%;transform:rotate(45deg);background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px}
 .mk.stale .mk-pin{filter:grayscale(.85);opacity:.85}
-.mk.sel .mk-pin{box-shadow:0 0 0 4px #fff,0 0 0 7px var(--c-sel,#E8A33D)}.mk.sel .tag{font-weight:800}
+.mk.sel .mk-pin{box-shadow:0 0 0 4px #fff,0 0 0 7px var(--c-st,#2FBF9B);transform:rotate(-45deg) scale(1.1)}.mk.sel .tag{font-weight:800}
 .mk.dim{opacity:.28}.mk.dim .tag,.mk.dim .mk-lbl,.mk.dim .mk-cone{display:none}
 #ppick-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}
 .mk.frz{opacity:.6}.mk.frz .mk-pin{filter:grayscale(1)}.mk-lbl.frz{color:var(--ink2)}
@@ -306,6 +306,7 @@ details.sub>summary{font-weight:700;cursor:pointer}
 @keyframes mkc{0%,100%{transform:translateY(0)}50%{transform:translateY(-.8px)}}
 @media (prefers-reduced-motion:reduce){.mk-pulse,.mk-lbl.spd .mb svg{animation:none}}
 .mk.grp{cursor:pointer}
+.mk-sm.bad::after{content:'';position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#C4483B;border:1.5px solid #fff}
 .mk-sm{position:absolute;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:var(--c);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;box-shadow:0 1px 4px #0005;background-size:cover;background-position:center;z-index:1}
 .mk-n{position:absolute;left:38px;top:10px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--inkBg);color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center;border:2px solid #fff;z-index:2}
 .mkc{position:relative;width:64px;height:64px;cursor:pointer}
@@ -552,7 +553,7 @@ window.APP_CONFIG = {
     for (var i = 0; i < L.length; i++) { var c = String(L[i]).toLowerCase().slice(0, 2); if (SUP.indexOf(c) >= 0) { pick = c; break; } }
   }
   window.LANGS = SUP; window.LANG = pick;
-  if (pick !== 'ar') document.write('<script src="i18n.' + pick + '.js?v=50"><\/script>');
+  if (pick !== 'ar') document.write('<script src="i18n.' + pick + '.js?v=51"><\/script>');
 })();
 </script>
 <script>
@@ -1339,7 +1340,7 @@ const planKeep = p => (p && p.days > PRUNE_DAYS && Date.now() <= (Number(p.until
 const planActive = p => !!(p && p.days > PRUNE_DAYS && Date.now() <= (Number(p.until) || 0));
 const myKeep = () => planKeep(S.plan);
 const fmtDateY = ts => new Date(ts).toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' });
-const UI_VERSION = '50';
+const UI_VERSION = '51';
 // الواجهة الجديدة هي الأساس للجميع؛ «الواجهة السابقة» اختيار مؤقت لكل مستخدم على هاتفه (أو ?ui=27 / ?ui=28)
 // الميزات الجديدة توضع في الواجهة الجديدة فقط، والسابقة تُحذف لاحقاً
 const UI28 = (() => { try { const q = new URLSearchParams(location.search).get('ui'); if (q === '27') localStorage.setItem('mk_ui', 'old'); else if (q === '28') localStorage.removeItem('mk_ui'); localStorage.removeItem('mk_ui28'); return localStorage.getItem('mk_ui') !== 'old'; } catch { return true; } })();
@@ -2831,16 +2832,29 @@ function addrOf(id) {
 const fmtKm = m => m < 1000 ? tf("{0} م", (Math.round(m))) : tf("{0} كم", ((m / 1000).toFixed(1)));
 const fmtDur = ms => { const m = Math.max(1, Math.round(ms / 60000)); return m < 60 ? tf("{0} دقيقة", (m)) : tf("{0} س و{1} د", (Math.floor(m / 60)), m % 60); };
 
+/* 51: لون حلقة المحدد = حالته (متصل أخضر، قديم رمادي، متوقف أحمر) لا لون التحديد */
+function stCol(id, l) {
+  if (id !== S.uid && S.frz[id] && recipWhy(id)) return '#8A97A3';
+  if (l.off === true || l.noperm === true) return '#C4483B';
+  return Date.now() - l.ts > 180000 ? '#8A97A3' : '#2FBF9B';
+}
+function pinLbl(id, l) {
+  const fz = id !== S.uid && !!S.frz[id] && !!recipWhy(id);
+  const stale = Date.now() - l.ts > 180000, m = fz ? null : liveMode(id, l);
+  const bad = l.off === true || l.noperm === true, dead = bad && appStale(l);
+  return fz ? `<span class="mk-lbl frz">❄ ${typeof l.ts === 'number' ? esc(frzWhen(l.ts)) : ''}</span>` : m && !bad ? `<span class="mk-lbl spd">${ICON[m.mode]}${tf("{0} كم/س", m.kmh)}</span>` : bad ? `<span class="mk-lbl off">${dead ? _t("متوقف") : l.noperm === true ? _t("بلا إذن") : _t("مطفأ")}</span>` : l.apx === true && !stale ? `<span class="mk-lbl old">≈ ${_t("تقريبي")}</span>` : stale ? `<span class="mk-lbl old">${tf("قبل {0}", esc(ago(l.ts)))}</span>` : `<span class="mk-lbl"><i></i>${_t("الآن")}</span>`;
+}
 function pinIcon(id, l, extra = '', dx = 0) {
   const fz = id !== S.uid && !!S.frz[id] && !!recipWhy(id);
   const d = S.dir[id] || {}, stale = Date.now() - l.ts > 180000, m = fz ? null : liveMode(id, l);
   const nm = id === S.uid ? _t("أنا") : dispName(id);
   const sub = '';                                                        // السرعة صارت فقاعة فوق الدبوس
   const bad = l.off === true || l.noperm === true, dead = bad && appStale(l);
-  const lbl = fz ? `<span class="mk-lbl frz">❄ ${typeof l.ts === 'number' ? esc(frzWhen(l.ts)) : ''}</span>` : m && !bad ? `<span class="mk-lbl spd">${ICON[m.mode]}${tf("{0} كم/س", m.kmh)}</span>` : bad ? `<span class="mk-lbl off">${dead ? _t("متوقف") : l.noperm === true ? _t("بلا إذن") : _t("مطفأ")}</span>` : l.apx === true && !stale ? `<span class="mk-lbl old">≈ ${_t("تقريبي")}</span>` : stale ? `<span class="mk-lbl old">${tf("قبل {0}", esc(ago(l.ts)))}</span>` : `<span class="mk-lbl"><i></i>${_t("الآن")}</span>`;
+  const lbl = pinLbl(id, l);
   const cone = (m && typeof l.brg === 'number') ? `<svg class="mk-cone" viewBox="0 0 80 80" style="transform:rotate(${Math.round(l.brg)}deg)"><path d="M40 40L22 4A40 40 0 0 1 58 4Z" fill="#3A6EA5" fill-opacity=".28"/></svg>` : '';
-  const pulse = extra.includes(' sel') && !fz ? `<span class="mk-pulse" style="--c-sel:${safeColor(d.color)}"></span>` : '';
-  const html = `<div class="mk${stale ? ' stale' : ''}${fz ? ' frz' : ''}${extra}">${pulse}${fz ? '' : cone}${lbl}${bad && !fz ? '<span class="mk-wn">!</span>' : ''}<div class="mk-pin"><div class="mk-ph" style="${avStyle(d)}">${avText(d)}</div></div><div class="tag">${esc(nm)}${sub}</div></div>`;
+  const sc = stCol(id, l);
+  const pulse = extra.includes(' sel') && !fz ? `<span class="mk-pulse" style="--c-sel:${sc}"></span>` : '';
+  const html = `<div class="mk${stale ? ' stale' : ''}${fz ? ' frz' : ''}${extra}" style="--c-st:${sc}">${pulse}${fz ? '' : cone}${lbl}${bad && !fz ? '<span class="mk-wn">!</span>' : ''}<div class="mk-pin"><div class="mk-ph" style="${avStyle(d)}">${avText(d)}</div></div><div class="tag">${esc(nm)}${sub}</div></div>`;
   return LX.divIcon({ className: '', html, iconSize: [60, 110], iconAnchor: [30 - dx, 73] });
 }
 /* ---------- رسائل المشرف ----------
@@ -3129,18 +3143,17 @@ function grpOrder(g) {
   return g.slice().sort((a, b) => (b === S.person) - (a === S.person) || (b === S.uid) - (a === S.uid) || (S.locs[b].ts || 0) - (S.locs[a].ts || 0));
 }
 /* دبوس المجموعة: دبوس الأول بصورته، وصورتان صغيرتان ملاصقتان، ورقم الباقين، واسم واحد مختصر.
-   الشارة العليا تظهر فقط إن كان أحدهم يتحرك (أسرعهم) أو متوقفاً، لا «الآن» */
+   الشارة العليا لصاحب الدبوس الظاهر (الآن/قبل/سرعته/متوقف)، والمتوقف من الباقين نقطة حمراء على صورته الصغيرة */
 function grpIcon(mem) {
   const id = mem[0], d = S.dir[id] || {}, l = S.locs[id];
   const nm = id === S.uid ? _t("أنا") : dispName(id), more = mem.length - 1;
-  let fast = null;
-  for (const x of mem) { const m = liveMode(x, S.locs[x]); if (m && (!fast || m.kmh > fast.m.kmh)) fast = { x, m }; }
-  const off = mem.filter(x => { const q = S.locs[x]; return q.off === true || q.noperm === true; }).length;
-  const lbl = fast ? `<span class="mk-lbl spd">${ICON[fast.m.mode]}${tf("{0} كم/س", fast.m.kmh)}</span>` : off ? `<span class="mk-lbl off">${off === mem.length ? _t("متوقف") : tf("{0} متوقف", off)}</span>` : '';
-  const small = mem.slice(1, 3).map((x, k) => { const dx = S.dir[x] || {}; return `<span class="mk-sm" style="${avStyle(dx)};left:${42 + k * 10}px;top:${18 + k * 16}px">${avText(dx)}</span>`; }).join('');
-  const sel = !!S.person && mem.includes(S.person);
-  const pulse = sel ? `<span class="mk-pulse" style="--c-sel:${safeColor((S.dir[S.person] || {}).color)}"></span>` : '';
-  const html = `<div class="mk grp${sel ? ' sel' : ''}${Date.now() - l.ts > 180000 ? ' stale' : ''}" role="button" aria-label="${esc(tf("{0} أشخاص هنا", mem.length))}">${pulse}${lbl}<div class="mk-pin"><div class="mk-ph" style="${avStyle(d)}">${avText(d)}</div></div>${small}<div class="tag"><bdi>${esc(nm)}</bdi> <bdi dir="ltr">+${more}</bdi></div></div>`;
+  const lbl = pinLbl(id, l);                                              // 51: شارة صاحب الدبوس الظاهر، لا «متوقف» لغيره
+  const isBad = x => { const q = S.locs[x]; return q.off === true || q.noperm === true; };
+  const rest = mem.slice(1).sort((a, b) => isBad(b) - isBad(a));       // المتوقف يظهر في الصور الصغيرة مع نقطة حمراء
+  const small = rest.slice(0, 2).map((x, k) => { const dx = S.dir[x] || {}; return `<span class="mk-sm${isBad(x) ? ' bad' : ''}" style="${avStyle(dx)};left:${42 + k * 10}px;top:${18 + k * 16}px">${avText(dx)}</span>`; }).join('');
+  const sel = !!S.person && mem.includes(S.person), sc = stCol(id, l);
+  const pulse = sel ? `<span class="mk-pulse" style="--c-sel:${sc}"></span>` : '';
+  const html = `<div class="mk grp${sel ? ' sel' : ''}${Date.now() - l.ts > 180000 ? ' stale' : ''}" style="--c-st:${sc}" role="button" aria-label="${esc(tf("{0} أشخاص هنا", mem.length))}">${pulse}${lbl}<div class="mk-pin"><div class="mk-ph" style="${avStyle(d)}">${avText(d)}</div></div>${small}<div class="tag"><bdi>${esc(nm)}</bdi> <bdi dir="ltr">+${more}</bdi></div></div>`;
   return LX.divIcon({ className: '', html, iconSize: [60, 110], iconAnchor: [30, 73] });
 }
 function cluTap(mem) {
