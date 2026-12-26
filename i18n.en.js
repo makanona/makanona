@@ -1405,4 +1405,6 @@ window.I18N.en = {
 "تعذر إكمال العملية من الخادم. حاول لاحقاً.": "The server could not complete the request. Try again later.",
 "فتح تلغرام": "Open Telegram",
 "لم يصل طلبك إلى البوت بعد. اضغط «فتح تلغرام» ثم «ابدأ».": "Your request has not reached the bot yet. Tap “Open Telegram”, then “Start”.",
+"أسماء الأماكن": "Place names",
+"أسماء الأماكن على الخريطة": "Place names on the map",
 };

@@ -144,6 +144,9 @@ details.acc[open]>summary{margin-bottom:8px}
 .pin.stale{filter:grayscale(.85);opacity:.8}
 .tag{position:absolute;top:77px;left:50%;transform:translateX(-50%);background:#fff;padding:1px 8px;border-radius:8px;font-size:11px;font-weight:600;white-space:nowrap;box-shadow:0 1px 4px #0004;color:var(--ink)}
 .leaflet-container{font-family:inherit}
+/* 52: أسماء الأماكن فوق القمر الصناعي: بلا خلفية، حرف أبيض بحد داكن */
+.poi{position:absolute;left:0;top:0;width:max-content;transform:translate(-50%,-50%);display:flex;align-items:center;gap:3px;max-width:150px;direction:rtl;white-space:nowrap;pointer-events:none;font-size:12px;font-weight:600;line-height:16px;color:#fff;text-shadow:-1px -1px 1px #08161c,1px -1px 1px #08161c,-1px 1px 1px #08161c,1px 1px 1px #08161c,0 0 4px #08161c,0 0 4px #08161c}
+.poi bdi{overflow:hidden;text-overflow:ellipsis;padding:0 2px}.poi i{font-style:normal;font-size:13px;flex:none}.poi.lo{font-size:11px;font-weight:500}
 .mv{display:inline-flex;align-items:center;gap:5px;margin-inline-start:6px;font-size:13px;font-weight:800;color:var(--ink);white-space:nowrap}
 .mv small{font-size:10.5px;font-weight:600;color:var(--ink2)}
 .tag small{display:block;text-align:center;font-weight:600;font-size:10px;color:var(--ink2)}
@@ -553,7 +556,7 @@ window.APP_CONFIG = {
     for (var i = 0; i < L.length; i++) { var c = String(L[i]).toLowerCase().slice(0, 2); if (SUP.indexOf(c) >= 0) { pick = c; break; } }
   }
   window.LANGS = SUP; window.LANG = pick;
-  if (pick !== 'ar') document.write('<script src="i18n.' + pick + '.js?v=51"><\/script>');
+  if (pick !== 'ar') document.write('<script src="i18n.' + pick + '.js?v=52"><\/script>');
 })();
 </script>
 <script>
@@ -1340,7 +1343,7 @@ const planKeep = p => (p && p.days > PRUNE_DAYS && Date.now() <= (Number(p.until
 const planActive = p => !!(p && p.days > PRUNE_DAYS && Date.now() <= (Number(p.until) || 0));
 const myKeep = () => planKeep(S.plan);
 const fmtDateY = ts => new Date(ts).toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' });
-const UI_VERSION = '51';
+const UI_VERSION = '52';
 // الواجهة الجديدة هي الأساس للجميع؛ «الواجهة السابقة» اختيار مؤقت لكل مستخدم على هاتفه (أو ?ui=27 / ?ui=28)
 // الميزات الجديدة توضع في الواجهة الجديدة فقط، والسابقة تُحذف لاحقاً
 const UI28 = (() => { try { const q = new URLSearchParams(location.search).get('ui'); if (q === '27') localStorage.setItem('mk_ui', 'old'); else if (q === '28') localStorage.removeItem('mk_ui'); localStorage.removeItem('mk_ui28'); return localStorage.getItem('mk_ui') !== 'old'; } catch { return true; } })();
@@ -2383,7 +2386,8 @@ function gAllowed() {
 function renderStyleMenu() {
   const ord = ['gx', 'gxs', 'osm', 'sat', 'hybrid', 'g'];
   const keys = Object.keys(STYLES).filter(key => key !== 'g' || S.styleKey === 'g').sort((a, b) => ord.indexOf(a) - ord.indexOf(b));
-  $('style-menu').innerHTML = keys.map(key => `<button data-act="style" data-id="${key}" class="${key === S.styleKey ? 'on' : ''}">${esc(STYLES[key].name)}</button>`).join('');
+  $('style-menu').innerHTML = keys.map(key => `<button data-act="style" data-id="${key}" class="${key === S.styleKey ? 'on' : ''}">${esc(STYLES[key].name)}</button>`).join('')
+    + (S.engine !== 'gx' && (S.styleKey === 'sat' || S.styleKey === 'hybrid') && !offOn('poi') ? `<button data-act="poi" aria-pressed="${poiOk()}" style="border-top:1px solid var(--line);border-radius:0 0 9px 9px">${poiOk() ? '✓ ' : ''}${_t("أسماء الأماكن")}</button>` : '');
 }
 const gxReady = () => !!(window.google && google.maps && google.maps.marker && google.maps.marker.AdvancedMarkerElement);
 function gxWanted() { let e = ''; try { e = localStorage.getItem('mapEngine') || ''; } catch {} return e ? e === 'gx' : GX_DEFAULT; }
@@ -2450,7 +2454,7 @@ function setStyle(k, save) {
   if (save) { try { localStorage.setItem('mapStyle2', k); } catch {} }
   S.styleKey = k; S.gLoud = !!save;
   $('map').classList.toggle('satl', k === 'sat' || k === 'hybrid');
-  renderStyleMenu();
+  renderStyleMenu(); poiMove();
   if (k === 'g') gTry(tok);
 }
 /* ---------- LG: واجهة شبيهة بـ Leaflet فوق Google Maps الحقيقية (المحرك الحي) ---------- */
@@ -2642,6 +2646,115 @@ function gWhy() {
   if (gQ('m') >= G_MAP_DAY_CAP) return 'cap';
   return gxReady() ? 'ok' : 'ready';
 }
+/* ---------- 52: أسماء الأماكن على القمر الصناعي (OpenStreetMap عبر Overpass، مجاني، تُحفظ على الهاتف) ----------
+   المعالم من تقريب 15، والمحلات من 17. المربع = بلاطة تقريب 14. لا يُطلب إلا المعروض، طلب واحد في كل مرة. */
+/*POI-BEGIN*/
+const POI_SRV = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+const POI_AGE = 60 * 864e5, POI_MAX = 300, POI_CACHE = 'mkpoi';
+const POI = { t: {}, q: [], busy: false, pause: 0, srv: 0, on: new Map(), grp: null, w: {} };
+const POI_IC = { place_of_worship: ['🕌', 1], hospital: ['🏥', 1], clinic: ['🏥', 3], doctors: ['🏥', 5], pharmacy: ['💊', 4], school: ['🏫', 2], kindergarten: ['🏫', 4], university: ['🎓', 1], college: ['🎓', 2], fuel: ['⛽', 3], police: ['🏛', 3], fire_station: ['🚒', 3], townhall: ['🏛', 2], courthouse: ['🏛', 2], government: ['🏛', 3], bus_station: ['🚌', 2], station: ['🚉', 2], aerodrome: ['✈️', 1], bank: ['🏦', 4], library: ['📚', 4], post_office: ['📮', 4], marketplace: ['🛒', 3], roundabout: ['🔄', 1], square: ['📍', 1], park: ['🌳', 2], stadium: ['🏟', 1], sports_centre: ['🏟', 3], museum: ['🏛', 2], hotel: ['🏨', 4], attraction: ['📍', 6], historic: ['🏰', 3], water_tower: ['💧', 4], restaurant: ['🍽', 6], fast_food: ['🍽', 7], cafe: ['☕', 6], shop: ['🛒', 7], office: ['🏢', 7] };
+const poiLat = y => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / 16384))) * 180 / Math.PI, poiLng = x => x / 16384 * 360 - 180;
+const poiXY = (la, ln) => { const s = Math.sin(la * Math.PI / 180); return [Math.floor((ln + 180) / 360 * 16384), Math.floor((.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 16384)]; };
+function poiQuery(x, y) {
+  const bb = [poiLat(y + 1), poiLng(x), poiLat(y), poiLng(x + 1)].map(v => v.toFixed(5)).join(',');
+  return `[out:json][timeout:20][bbox:${bb}];(nwr[name][amenity~"^(place_of_worship|hospital|clinic|doctors|pharmacy|school|kindergarten|university|college|fuel|police|fire_station|townhall|courthouse|bus_station|bank|library|post_office|marketplace)$"];nwr[name][leisure~"^(park|stadium|sports_centre)$"];nwr[name][tourism~"^(museum|attraction|hotel)$"];nwr[name][historic];way[name][junction~"^(roundabout|circular)$"];nwr[name][place=square];nwr[name][office=government];nwr[name][man_made=water_tower];nwr[name][railway=station];nwr[name][aeroway=aerodrome];)->.a;.a out tags center 400;(nwr[name][shop];nwr[name][amenity];nwr[name][office];nwr[name][craft];nwr[name][building];)->.b;(.b; - .a;);out tags center 500;`;
+}
+function poiParse(els, lang) {
+  const out = [];
+  for (const e of els) {
+    const g = e.tags || {}, c = e.center || e;
+    if (typeof c.lat !== 'number' || typeof c.lon !== 'number') continue;
+    const n = String(g['name:' + lang] || g.name || '').trim().slice(0, 40); if (!n) continue;
+    const k = g.junction ? 'roundabout' : g.place === 'square' ? 'square' : POI_IC[g.amenity] ? g.amenity : POI_IC[g.leisure] ? g.leisure : POI_IC[g.tourism] ? g.tourism : g.railway === 'station' ? 'station' : g.aeroway === 'aerodrome' ? 'aerodrome' : g.man_made === 'water_tower' ? 'water_tower' : g.office === 'government' ? 'government' : g.historic ? 'historic' : g.shop ? 'shop' : g.office ? 'office' : '';
+    const la = +c.lat.toFixed(5), ln = +c.lon.toFixed(5);
+    if (out.some(o => o[0] === n && Math.abs(o[1] - la) < .0008 && Math.abs(o[2] - ln) < .0008)) continue;   // نفس المكان مسجّل مرتين
+    out.push([n, la, ln, k]);
+  }
+  return out;
+}
+const poiOk = () => { try { return localStorage.getItem('mk_poi_off') !== '1'; } catch { return true; } };
+const poiActive = () => !!S.map && S.engine !== 'gx' && (S.styleKey === 'sat' || S.styleKey === 'hybrid') && !offOn('poi') && poiOk();
+async function poiStore(k, v) {                                          // قراءة/حفظ على الهاتف (قد لا تتوفر الذاكرة، فلا يتعطل شيء)
+  try {
+    const c = await caches.open(POI_CACHE), u = 'https://poi.local/' + LANG + '/' + k;
+    if (v === undefined) { const r = await c.match(u); return r ? await r.json() : null; }
+    await c.put(u, new Response(JSON.stringify(v)));
+    const ks = await c.keys(); for (let i = 0; i < ks.length - POI_MAX; i++) await c.delete(ks[i]);
+  } catch {} return null;
+}
+function poiTiles() {
+  const b = S.map.getBounds(), [x0, y0] = poiXY(b.getNorth(), b.getWest()), [x1, y1] = poiXY(b.getSouth(), b.getEast()), o = [];
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) if (o.length < 9) o.push(x + '_' + y);
+  return o;
+}
+async function poiPump() {
+  if (POI.busy) return; POI.busy = true;
+  try {
+    while (POI.q.length && poiActive()) {
+      const k = POI.q.shift(), e = POI.t[k];
+      if (!e || !poiTiles().includes(k)) { if (e && !e.d) delete POI.t[k]; continue; }                      // ابتعد عنه المستخدم
+      if (!e.read) { e.read = true; const s = await poiStore(k); if (s && Array.isArray(s.d)) { e.d = s.d; e.at = s.at || 0; poiDraw(); } }
+      if (e.d && Date.now() - e.at < POI_AGE) continue;
+      if (Date.now() < POI.pause) { e.wait = POI.pause; continue; }
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 25000);
+      try {
+        const [x, y] = k.split('_').map(Number);
+        const r = await fetch(POI_SRV[POI.srv % POI_SRV.length] + '?data=' + encodeURIComponent(poiQuery(x, y)), { signal: ctl.signal });
+        if (!r.ok) throw new Error('poi ' + r.status);
+        const j = await r.json(); if (j.remark || !Array.isArray(j.elements)) throw new Error('poi busy');
+        e.d = poiParse(j.elements, LANG); e.at = Date.now(); poiStore(k, { at: e.at, d: e.d }); poiDraw();
+      } catch { POI.srv++; e.fail = (e.fail || 0) + 1; if (e.fail % POI_SRV.length) POI.q.unshift(k); else { e.wait = POI.pause = Date.now() + 60e3; } }   // نجرّب الخادم الآخر فوراً، وإن فشلا فراحة دقيقة
+      finally { clearTimeout(to); }
+      await new Promise(r => setTimeout(r, 1200));
+    }
+  } finally { POI.busy = false; }
+}
+function poiLoad() {
+  if (!poiActive() || S.map.getZoom() < 15) return;
+  for (const k of poiTiles()) {
+    const e = POI.t[k] || (POI.t[k] = { d: null, at: 0, wait: 0 });
+    if ((!e.d || Date.now() - e.at > POI_AGE) && Date.now() >= e.wait && !POI.q.includes(k)) POI.q.push(k);
+  }
+  poiPump();
+}
+function poiWidth(n, lo) {
+  const k = (lo ? 'l' : 'h') + n; if (POI.w[k]) return POI.w[k];
+  const c = POI.cx || (POI.cx = document.createElement('canvas').getContext('2d')); c.font = (lo ? '500 11px ' : '600 12px ') + '"IBM Plex Sans Arabic",sans-serif';
+  return POI.w[k] = Math.min(150, c.measureText(n).width + 28);
+}
+function poiDraw() {
+  if (!S.map || S.engine === 'gx') return;
+  const m = S.map, z = m.getZoom();
+  if (!poiActive() || z < 15) { if (POI.grp) { POI.grp.remove(); POI.grp.clearLayers(); } POI.on.clear(); return; }
+  if (!POI.grp) { const p = m.createPane('poi'); p.style.zIndex = 350; p.style.pointerEvents = 'none'; POI.grp = L.layerGroup([], { attribution: OSM }); }
+  if (!m.hasLayer(POI.grp)) POI.grp.addTo(m);
+  const b = m.getBounds().pad(.15), all = [];
+  for (const k of poiTiles()) for (const p of (POI.t[k] && POI.t[k].d) || []) {
+    const pr = POI_IC[p[3]] ? POI_IC[p[3]][1] : 8;
+    if ((pr >= 6 && z < 17) || !b.contains([p[1], p[2]])) continue;
+    all.push({ p, pr, id: p[0] + '|' + p[1] + '|' + p[2] });
+  }
+  all.sort((a, c) => a.pr - c.pr || POI.on.has(c.id) - POI.on.has(a.id));                                   // الأهم أولاً، ثم المعروض الآن حتى لا تتقلب الأسماء
+  const box = [];
+  for (const u of visibleIds()) { const l = S.locs[u]; if (l && typeof l.lat === 'number' && b.contains([l.lat, l.lng])) { const q = m.latLngToLayerPoint([l.lat, l.lng]); box.push([q.x - 34, q.y - 76, q.x + 34, q.y + 30]); } }   // علامات الأشخاص أولاً
+  const keep = new Map();
+  for (const a of all) {
+    if (keep.size >= 70) break;
+    const lo = a.pr >= 6, w = poiWidth(a.p[0], lo) / 2 + 4, q = m.latLngToLayerPoint([a.p[1], a.p[2]]), r = [q.x - w, q.y - 11, q.x + w, q.y + 11];
+    if (box.some(o => r[0] < o[2] && r[2] > o[0] && r[1] < o[3] && r[3] > o[1])) continue;
+    box.push(r); keep.set(a.id, a);
+  }
+  for (const [id, mk] of POI.on) if (!keep.has(id)) { POI.grp.removeLayer(mk); POI.on.delete(id); }
+  for (const [id, a] of keep) if (!POI.on.has(id)) {
+    const ic = POI_IC[a.p[3]] || ['📍', 8];
+    const mk = L.marker([a.p[1], a.p[2]], { pane: 'poi', interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0], html: `<div class="poi${a.pr >= 6 ? ' lo' : ''}"><i>${ic[0]}</i><bdi>${esc(a.p[0])}</bdi></div>` }) });
+    POI.grp.addLayer(mk); POI.on.set(id, mk);
+  }
+}
+try { document.fonts.addEventListener('loadingdone', () => { POI.w = {}; if (POI.on.size) poiDraw(); }); } catch {}   // القياس بعد وصول الخط
+function poiMove() { poiDraw(); clearTimeout(POI.mv); POI.mv = setTimeout(poiLoad, 500); }
+/*POI-END*/
+function poiToggle() { try { if (poiOk()) localStorage.setItem('mk_poi_off', '1'); else localStorage.removeItem('mk_poi_off'); } catch {} renderStyleMenu(); poiMove(); }
 function initMap() {
   if (S.map) { setTimeout(() => S.map.invalidateSize(), 50); return; }
   if (S.gWait) return;
@@ -2677,6 +2790,7 @@ function buildMap() {
   S.plg = LX.layerGroup().addTo(S.map);
   S.map.on('zoomend', () => { syncMarks(); clearTimeout(S.rmT); S.rmT = setTimeout(renderMap, 40); });   // التراكب والصفوف تتغير مع التكبير (بعد انتهاء الحدث، لا داخله)
   S.map.on('move', edgeMove);
+  if (S.engine !== 'gx') { S.map.on('moveend', poiMove); setInterval(() => { if (!document.hidden && poiActive()) poiLoad(); }, 65000); }   // المربع الذي فشل يُعاد بعد دقيقة
   S.map.on('click', e => { if (S.pickPlace) askPlace(e.latlng.lat, e.latlng.lng, '', S.pickFriend); else mapTap(); });
   let k = wantGx ? 'gx' : GOOGLE_DEFAULT ? 'g' : 'osm';
   try { const s2 = localStorage.getItem('mapStyle2'), s1 = localStorage.getItem('mapStyle'); k = s2 || ((s1 === 'sat' || s1 === 'hybrid') ? s1 : k); } catch {}
@@ -4311,8 +4425,8 @@ async function approveUser(id) {
 /* ====================== 44: مفاتيح الميزات، الردود، الإعلانات، الأخطاء، الإحصائيات ====================== */
 /* مفاتيح الميزات (publicConfig/off): true = الميزة موقوفة. تُقرأ حيّة فتُطبَّق فوراً */
 function offOn(k) { return !!(typeof PUB !== 'undefined' && PUB.off && PUB.off[k] === true); }
-const FLAGS = [['react', "الردود السريعة"], ['qr', "الإضافة برمز QR"], ['wake', "إيقاظ هاتف الصديق"], ['gmap', "خريطة Google"], ['hist', "سجل التنقلات للأصدقاء"], ['rshare', "مشاركة التقارير"], ['share', "مشاركة الموقع برابط"], ['trip', "أنا في الطريق إليك"], ['tgv', "توثيق الرقم عبر تلغرام"], ['tgl', "الدخول عبر تلغرام"], ['cards', "بطاقات الملخص الأسبوعية"]];
-function applyFlags() { if (!S.started) return; if (S.person) renderPerson(); if (S.tab === 'me') renderMe(); if (S.tab === 'admin') renderFlags(); }
+const FLAGS = [['react', "الردود السريعة"], ['qr', "الإضافة برمز QR"], ['wake', "إيقاظ هاتف الصديق"], ['gmap', "خريطة Google"], ['hist', "سجل التنقلات للأصدقاء"], ['rshare', "مشاركة التقارير"], ['share', "مشاركة الموقع برابط"], ['trip', "أنا في الطريق إليك"], ['tgv', "توثيق الرقم عبر تلغرام"], ['tgl', "الدخول عبر تلغرام"], ['cards', "بطاقات الملخص الأسبوعية"], ['poi', "أسماء الأماكن على الخريطة"]];
+function applyFlags() { if (S.map) { renderStyleMenu(); poiMove(); } if (!S.started) return; if (S.person) renderPerson(); if (S.tab === 'me') renderMe(); if (S.tab === 'admin') renderFlags(); }
 function renderFlags() {
   const el = $('flags-list'); if (!el) return;
   el.innerHTML = FLAGS.map(([k, t]) => `<div class="sw-row"><span>${_t(t)}</span><label class="switch"><input type="checkbox" data-flag="${k}" ${offOn(k) ? '' : 'checked'} aria-label="${_t(t)}"><span></span></label></div>`).join('');
@@ -4621,6 +4735,7 @@ const ACTIONS = {
   },
   'hist-load': () => loadHistory(),
   style: id => { setStyle(id, true); $('style-menu').hidden = true; },
+  poi: () => poiToggle(),
   color: id => { S.pickColor = id; renderMe(); },
   add: async id => {
     const me = S.dir[S.uid] || {};

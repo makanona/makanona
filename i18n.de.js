@@ -1405,4 +1405,6 @@ window.I18N.de = {
 "تعذر إكمال العملية من الخادم. حاول لاحقاً.": "Der Server konnte den Vorgang nicht abschließen. Versuche es später erneut.",
 "فتح تلغرام": "Telegram öffnen",
 "لم يصل طلبك إلى البوت بعد. اضغط «فتح تلغرام» ثم «ابدأ».": "Deine Anfrage ist noch nicht beim Bot angekommen. Tippe auf „Telegram öffnen“ und dann auf „Start“.",
+"أسماء الأماكن": "Ortsnamen",
+"أسماء الأماكن على الخريطة": "Ortsnamen auf der Karte",
 };

@@ -1405,4 +1405,6 @@ window.I18N.tr = {
 "تعذر إكمال العملية من الخادم. حاول لاحقاً.": "Sunucu işlemi tamamlayamadı. Daha sonra tekrar deneyin.",
 "فتح تلغرام": "Telegram’ı aç",
 "لم يصل طلبك إلى البوت بعد. اضغط «فتح تلغرام» ثم «ابدأ».": "İsteğiniz henüz bota ulaşmadı. “Telegram’ı aç”a, ardından “Başlat”a dokunun.",
+"أسماء الأماكن": "Yer adları",
+"أسماء الأماكن على الخريطة": "Haritada yer adları",
 };

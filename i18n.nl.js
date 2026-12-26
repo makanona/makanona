@@ -1405,4 +1405,6 @@ window.I18N.nl = {
 "تعذر إكمال العملية من الخادم. حاول لاحقاً.": "De server kon de bewerking niet voltooien. Probeer het later opnieuw.",
 "فتح تلغرام": "Telegram openen",
 "لم يصل طلبك إلى البوت بعد. اضغط «فتح تلغرام» ثم «ابدأ».": "Je aanvraag is nog niet bij de bot aangekomen. Tik op “Telegram openen” en daarna op “Start”.",
+"أسماء الأماكن": "Plaatsnamen",
+"أسماء الأماكن على الخريطة": "Plaatsnamen op de kaart",
 };
